@@ -28,6 +28,12 @@ main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
 .action-pill{font:600 11.5px 'JetBrains Mono',monospace;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:#0c0c10}
 .action-pill.active{border-color:#e8e8ec;color:#09090b;background:#e8e8ec}
 .action-now{font-size:13.5px;color:var(--text);flex:1;min-width:220px}
+/* Section 3: Summary 4W (greyscale, above the fold) */
+.summary-4w{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}
+@media(max-width:760px){.summary-4w{grid-template-columns:1fr 1fr}}
+.sum-cell{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.sum-k{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.sum-v{font:500 13px 'JetBrains Mono',monospace;color:var(--text);word-break:break-word}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
 h1{font-weight:800;font-size:2.6rem;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.15}
 .lede{color:var(--dim);font-size:1.05rem;max-width:760px;margin:0}
@@ -165,6 +171,7 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 </style></head><body><main>
 <section class="verdict-banner verdict-amber" id="section-verdict" aria-label="Verdict"><div class="verdict-row"><span class="verdict-label">UNVERIFIED - analyst to decide</span></div><p class="verdict-reason">No analyst verdict supplied in input; review evidence below before deciding.</p></section>
 <section class="action-bar" id="section-action" aria-label="Action"><div class="action-left"><span class="action-tag">Action</span><div class="action-pills"><span class="action-pill">Close</span><span class="action-pill active">Monitor</span><span class="action-pill">Escalate</span></div></div><div class="action-now"><span class="action-tag">Do this now</span> Review the Evidence and Next Pivots below to confirm whether this activity was expected.</div></section>
+<section class="summary-4w" id="section-summary" aria-label="Summary"><div class="sum-cell"><span class="sum-k">Who</span><span class="sum-v">j.okafor</span></div><div class="sum-cell"><span class="sum-k">What</span><span class="sum-v">4624 · Network logon over NTLM</span></div><div class="sum-cell"><span class="sum-k">Where</span><span class="sum-v">FS01.corp.example.local from 10.20.4.37</span></div><div class="sum-cell"><span class="sum-k">When</span><span class="sum-v">2026-10-21T14:32:07.512Z</span></div></section>
 <div class="eyebrow">Evidence · Windows Security · 4624 type 3</div>
 <h1>4624 · Network logon over NTLM</h1>
 <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> File server FS01 says: <b>the domain account CORP\j.okafor logged on to me over the network</b> from 10.20.4.37 (calling itself WS-0147), using NTLM rather than Kerberos, at 14:32:07 UTC. <span class="badge badge-unknown">UNKNOWN</span> Who was behind it, how the password got there and what happened next all need other logs.</p>

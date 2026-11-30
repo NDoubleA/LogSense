@@ -267,6 +267,31 @@ def test_action_section(tmp: str) -> None:
     print("PASS: Section 2 Action Bar renders after Verdict and escapes do_now safely")
 
 
+def test_summary_4w_above_fold(tmp: str) -> None:
+    import json
+    ex_json = os.path.join(HERE, "example.json")
+    out_def = os.path.join(tmp, "sum-def.html")
+    run_cmd([FILL_PY, ex_json, out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert 'id="section-summary"' in txt
+    assert txt.index('id="section-verdict"') < txt.index('id="section-action"') < txt.index('id="section-summary"')
+    for label in (">Who<", ">What<", ">Where<", ">When<"):
+        assert label in txt, f"Missing 4W cell {label}"
+    assert "j.okafor" in txt and "10.20.4.37" in txt and "2026-10-21T14:32:07.512Z" in txt
+
+    # Explicit SUMMARY_JSON with XSS payload -> escaped
+    data = json.load(open(ex_json, encoding="utf-8"))
+    data["SUMMARY_JSON"] = {"who": "alice<script>x</script>", "what": "logon", "where": "SRV01", "when": "now"}
+    s_json = os.path.join(tmp, "sum-xss.json")
+    json.dump(data, open(s_json, "w", encoding="utf-8"))
+    out_xss = os.path.join(tmp, "sum-xss.html")
+    run_cmd([FILL_PY, s_json, out_xss])
+    txt_xss = open(out_xss, encoding="utf-8").read()
+    assert "alice&lt;script&gt;x&lt;/script&gt;" in txt_xss
+    assert "alice<script>x</script>" not in txt_xss
+    print("PASS: Section 3 Summary 4W renders above the fold in order and escapes values")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -276,6 +301,7 @@ def main() -> None:
         test_phishing_email_eml(tmp)
         test_verdict_defaults_unverified(tmp)
         test_action_section(tmp)
+        test_summary_4w_above_fold(tmp)
     print("ALL TESTS PASSED")
 
 

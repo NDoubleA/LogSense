@@ -178,6 +178,92 @@ def render_action_bar(
     )
 
 
+TS_RE = re.compile(
+    r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?|"
+    r"[A-Z][a-z]{2}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}|"
+    r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+\d{1,2}\s+[A-Z][a-z]{2}\s+\d{4}\s+\d{2}:\d{2}:\d{2}\s+[+-]\d{4})"
+)
+
+
+def derive_summary_from_values(vals: Dict) -> Dict[str, str]:
+    """Derive Who/What/Where/When strictly from existing values.json fields."""
+    ents = (vals.get("ENTITIES_JSON") or {}).get("entities") or []
+    users = [e["value"] for e in ents if str(e.get("type", "")).lower() == "user" and e.get("value")]
+    hosts = [e["value"] for e in ents if str(e.get("type", "")).lower() == "host" and e.get("label") == "CONFIRMED"]
+    ips = [e["value"] for e in ents if str(e.get("type", "")).lower() == "ip" and e.get("value")]
+    raw_str = str(vals.get("RAW_JSON") or "")
+    m_ts = TS_RE.search(raw_str)
+
+    where_parts = []
+    if hosts:
+        where_parts.append(hosts[0])
+    if ips:
+        where_parts.append(f"from {ips[0]}")
+
+    return {
+        "who": ", ".join(users[:3]) if users else "UNKNOWN",
+        "what": str(vals.get("TITLE") or vals.get("EVENT_ID") or "UNKNOWN"),
+        "where": " ".join(where_parts) if where_parts else "UNKNOWN",
+        "when": m_ts.group(1) if m_ts else "UNKNOWN",
+    }
+
+
+def derive_summary_from_lines(lines: List[ParsedLine], email_meta: Optional[Dict] = None) -> Dict[str, str]:
+    """Derive Who/What/Where/When strictly from parsed log/email lines."""
+    if email_meta is not None:
+        who = email_meta.get("from_addr") or "UNKNOWN"
+        what = f"Email: {email_meta.get('subject_decoded') or 'no subject'}"
+        ip = email_meta["sending_ips"][0][0] if email_meta.get("sending_ips") else ""
+        mta = email_meta.get("receiving_mta") or ""
+        where = " · ".join(p for p in (mta, f"from {ip}" if ip else "") if p) or "UNKNOWN"
+        m_ts = next((TS_RE.search(ln.raw) for ln in lines if ln.raw.lower().startswith("date:")), None)
+        if not m_ts:
+            m_ts = next((TS_RE.search(ln.raw) for ln in lines if TS_RE.search(ln.raw)), None)
+        return {"who": who, "what": what[:90], "where": where, "when": m_ts.group(1) if m_ts else "UNKNOWN"}
+
+    accts = sorted({ln.account for ln in lines if ln.account})
+    hosts = sorted({ln.dest_host for ln in lines if ln.dest_host})
+    ips = sorted({ln.source_ip for ln in lines if ln.source_ip})
+    outcomes = []
+    for ln in lines:
+        if ln.outcome and ln.outcome not in outcomes:
+            outcomes.append(ln.outcome)
+    timestamps = [m.group(1) for ln in lines for m in [TS_RE.search(ln.raw)] if m]
+    when_str = (
+        f"{timestamps[0]} → {timestamps[-1]}"
+        if len(timestamps) >= 2 and timestamps[0] != timestamps[-1]
+        else (timestamps[0] if timestamps else "UNKNOWN")
+    )
+    where_parts = []
+    if hosts:
+        where_parts.append(", ".join(hosts[:2]))
+    if ips:
+        where_parts.append(f"from {', '.join(ips[:2])}")
+
+    return {
+        "who": ", ".join(accts[:3]) if accts else "UNKNOWN",
+        "what": "; ".join(outcomes[:2]) if outcomes else f"{len(lines)} log line(s)",
+        "where": " ".join(where_parts) if where_parts else "UNKNOWN",
+        "when": when_str,
+    }
+
+
+def render_summary_4w(summary_data: Optional[Dict] = None) -> str:
+    """Render Section 3: Compact 4W Summary (Who / What / Where / When). Greyscale, escaped."""
+    s = summary_data if isinstance(summary_data, dict) else {}
+    cells = [
+        ("Who", str(s.get("who") or "UNKNOWN")),
+        ("What", str(s.get("what") or "UNKNOWN")),
+        ("Where", str(s.get("where") or "UNKNOWN")),
+        ("When", str(s.get("when") or "UNKNOWN")),
+    ]
+    inner = "".join(
+        f'<div class="sum-cell"><span class="sum-k">{esc(k)}</span><span class="sum-v">{esc(v)}</span></div>'
+        for k, v in cells
+    )
+    return f'<section class="summary-4w" id="section-summary" aria-label="Summary">{inner}</section>'
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1351,9 +1437,10 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         parsed_lines = [parse_line(i + 1, raw) for i, raw in enumerate(lines_raw)]
         correlate_lines(parsed_lines)
 
-    # Read explicit VERDICT_JSON / ACTION_JSON only if input is a values.json dict (never invent a verdict)
+    # Read explicit VERDICT_JSON / ACTION_JSON / SUMMARY_JSON only if input is a values.json dict
     explicit_verdict = None
     explicit_action = None
+    explicit_summary = None
     if log_path.lower().endswith(".json"):
         try:
             raw_json = json.loads(open(log_path, "r", encoding="utf-8", errors="replace").read())
@@ -1362,6 +1449,8 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
                     explicit_verdict = raw_json["VERDICT_JSON"]
                 if isinstance(raw_json.get("ACTION_JSON"), dict):
                     explicit_action = raw_json["ACTION_JSON"]
+                if isinstance(raw_json.get("SUMMARY_JSON"), dict):
+                    explicit_summary = raw_json["SUMMARY_JSON"]
         except Exception:
             pass
     verdict_banner = render_verdict_banner(explicit_verdict, suggested=suggested_verdict)
@@ -1371,6 +1460,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         else "Review the Evidence and Next Pivots below to confirm whether this activity was expected."
     )
     action_bar = render_action_bar(explicit_action, default_do_now=default_do_now)
+    summary_4w = render_summary_4w(explicit_summary or derive_summary_from_lines(parsed_lines, email_meta))
 
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
@@ -1401,6 +1491,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
     replacements = {
         "VERDICT_BANNER": verdict_banner,
         "ACTION_BAR": action_bar,
+        "SUMMARY_BAR": summary_4w,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(

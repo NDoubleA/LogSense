@@ -43,6 +43,12 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 .action-pill{font:600 11.5px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:#0c0c10}
 .action-pill.active{border-color:#e8e8ec;color:#09090b;background:#e8e8ec}
 .action-now{font-size:13.5px;color:var(--text);flex:1;min-width:220px}
+/* Section 3: Summary 4W (greyscale, above the fold) */
+.summary-4w{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}
+@media(max-width:760px){.summary-4w{grid-template-columns:1fr 1fr}}
+.sum-cell{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.sum-k{font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.sum-v{font:500 13px var(--mono);color:var(--text);word-break:break-word}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -160,6 +166,7 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
 <main>
   {{VERDICT_BANNER}}
   {{ACTION_BAR}}
+  {{SUMMARY_BAR}}
   <div class="eyebrow">Evidence · Annotated View · {{LOG_FORMAT}}</div>
   <h1>{{TITLE}}</h1>
   <p class="lede">{{SUBTITLE}}</p>
