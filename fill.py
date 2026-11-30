@@ -76,6 +76,7 @@ from annotate import (
     render_action_bar,
     render_attack_collapsed,
     render_context_baseline,
+    render_detection_collapsed,
     render_next_pivots,
     render_raw_log_collapsed,
     render_severity_impact,
@@ -90,6 +91,7 @@ vals["SEVERITY_IMPACT"] = render_severity_impact(vals.get("SEVERITY_JSON"))
 vals["NEXT_PIVOTS"] = render_next_pivots(build_pivot_queries_from_values(vals))
 vals["RAW_LOG_COLLAPSED"] = render_raw_log_collapsed(vals.get("RAW_JSON"))
 vals["ATTACK_COLLAPSED"] = render_attack_collapsed(vals.get("ATTACK_JSON"))
+vals["DETECTION_COLLAPSED"] = render_detection_collapsed(vals.get("DETECTION_JSON"))
 
 vals = replace_badges(vals)
 

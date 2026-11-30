@@ -444,6 +444,22 @@ def test_attack_collapsed_server_rendered(tmp: str) -> None:
     print("PASS: Section 9 ATT&CK mapping is collapsed and server-rendered without innerHTML")
 
 
+def test_detection_collapsed_server_rendered(tmp: str) -> None:
+    out_def = os.path.join(tmp, "det-def.html")
+    run_cmd([FILL_PY, os.path.join(HERE, "example.json"), out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert '<details class="card collapse-card" id="section-detection">' in txt
+    assert txt.index('id="section-attack"') < txt.index('id="section-detection"')
+    assert "detection-body" not in txt  # no innerHTML detection rendering
+
+    out_ann = os.path.join(tmp, "det-ann.html")
+    run_cmd([ANNOTATE_PY, os.path.join(HERE, "examples", "sample-auth.log"), out_ann])
+    txt_ann = open(out_ann, encoding="utf-8").read()
+    assert '<details class="card collapse-card" id="section-detection">' in txt_ann
+    assert txt_ann.index('id="section-attack"') < txt_ann.index('id="section-detection"')
+    print("PASS: Section 10 Draft Detection is collapsed and server-rendered without innerHTML")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -460,6 +476,7 @@ def main() -> None:
         test_next_pivots_kql_and_splunk(tmp)
         test_raw_log_once_and_collapsed(tmp)
         test_attack_collapsed_server_rendered(tmp)
+        test_detection_collapsed_server_rendered(tmp)
     print("ALL TESTS PASSED")
 
 

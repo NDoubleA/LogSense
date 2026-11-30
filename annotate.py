@@ -533,6 +533,41 @@ def render_attack_collapsed(attack_data=None) -> str:
     )
 
 
+def render_detection_collapsed(det_data=None) -> str:
+    """Render Section 10: Draft Detection, server-side escaped, collapsed by default."""
+    d = det_data if isinstance(det_data, dict) else {}
+    if not d.get("behaviour"):
+        body = (
+            '<p class="dim" style="margin:0">'
+            f'{render_badges("[UNVERIFIED] No draft detection supplied for this log; validate logic and false positives against baseline telemetry before deploying.")}'
+            '</p>'
+        )
+    else:
+        body = (
+            '<div class="det-block">'
+            f'<div class="draft-badge"><span class="badge badge-unverified">UNVERIFIED</span> Draft idea · untested</div>'
+            f'<div class="det-title">{esc(d.get("behaviour", ""))}</div>'
+            f'<div class="det-desc">{esc(d.get("description", ""))}</div>'
+            '<div class="tag" style="margin-bottom:6px">Pseudo-query (SIEM-agnostic logic)</div>'
+            f'<pre class="det-pseudo"><code>{esc(d.get("query", ""))}</code></pre>'
+            '<dl class="det-meta">'
+            f'<div><dt>Events &amp; Fields Used</dt><dd>{esc(d.get("events_fields", ""))}</dd></div>'
+            f'<div><dt>Likely False Positives</dt><dd>{esc(d.get("false_positives", ""))}</dd></div>'
+            '</dl>'
+            '<div style="font-size:13px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px">'
+            '<span class="tag">Data required that this log lacks</span>'
+            f'<div style="margin-top:4px;color:var(--dim)">{esc(d.get("missing_data", ""))}</div>'
+            '</div>'
+            '</div>'
+        )
+    return (
+        '<details class="card collapse-card" id="section-detection">'
+        '<summary class="collapse-summary">Draft detection · untested rule idea (click to expand)</summary>'
+        f'{body}'
+        '</details>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1786,6 +1821,16 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
             pass
     attack_collapsed = render_attack_collapsed(attack_items)
 
+    det_data = {}
+    if log_path.lower().endswith(".json"):
+        try:
+            rj = json.loads(open(log_path, "r", encoding="utf-8", errors="replace").read())
+            if isinstance(rj, dict) and isinstance(rj.get("DETECTION_JSON"), dict):
+                det_data = rj["DETECTION_JSON"]
+        except Exception:
+            pass
+    detection_collapsed = render_detection_collapsed(det_data)
+
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
     normal_count = sum(1 for ln in parsed_lines if ln.status == "normal")
@@ -1821,6 +1866,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         "SEVERITY_IMPACT": severity_impact,
         "NEXT_PIVOTS": next_pivots,
         "ATTACK_COLLAPSED": attack_collapsed,
+        "DETECTION_COLLAPSED": detection_collapsed,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(

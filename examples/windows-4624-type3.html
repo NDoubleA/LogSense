@@ -224,6 +224,18 @@ SecurityEvent
 | stats count by sourcetype, host, EventCode</code></pre></div></div></section>
 <details class="card collapse-card" id="section-raw"><summary class="collapse-summary">Raw log (click to expand)</summary><pre class="raw" id="raw"><code>2026-10-21T14:32:07.512Z  Computer=FS01.corp.example.local  Channel=Security  Provider=Microsoft-Windows-Security-Auditing  EventID=4624  SubjectUserSid=S-1-0-0  SubjectUserName=-  SubjectDomainName=-  SubjectLogonId=0x0  TargetUserSid=S-1-5-21-3623811015-3361044348-30300820-1107  TargetUserName=j.okafor  TargetDomainName=CORP  TargetLogonId=0x5A3F21C  LogonType=3  LogonProcessName=NtLmSsp  AuthenticationPackageName=NTLM  WorkstationName=WS-0147  LogonGuid={00000000-0000-0000-0000-000000000000}  TransmittedServices=-  LmPackageName=NTLM V2  KeyLength=128  ProcessId=0x0  ProcessName=-  IpAddress=10.20.4.37  IpPort=51544  ImpersonationLevel=%%1833  ElevatedToken=%%1843</code></pre></details>
 <details class="card collapse-card" id="section-attack"><summary class="collapse-summary">ATT&amp;CK mapping · candidate techniques (click to expand)</summary><div class="attack-grid"><div class="attack-item"><div class="attack-head"><div class="attack-title"><span class="attack-id">T1021.002</span> Remote Services: SMB/Windows Admin Shares</div><span class="badge badge-inferred">INFERRED</span></div><div class="attack-fields"><span class="dim">Fields cited:</span> <code>LogonType (3), LogonProcessName (NtLmSsp), Computer (FS01.corp.example.local), IpAddress (10.20.4.37) (caveat: a 4624 type 3 doesn&#x27;t prove SMB was used; this log has no destination port or share name)</code></div><div class="attack-criteria"><div class="crit-box"><span class="tag">What would confirm it</span><div>Subsequent Event 5140/5145 (share/object access) under TargetLogonId 0x5A3F21C showing connection to administrative shares (ADMIN$, C$) or IPC$, or source-host Sysmon Event 3 connecting to TCP port 445.</div></div><div class="crit-box"><span class="tag">What would rule it out</span><div>Subsequent session activity restricted strictly to standard non-administrative file shares (e.g. routine mapped department share), or network telemetry showing an alternative RPC/WMI service binding instead of SMB.</div></div></div></div><div class="attack-item"><div class="attack-head"><div class="attack-title"><span class="attack-id">T1550.002</span> Use Alternate Authentication Material: Pass the Hash</div><span class="badge badge-unverified">UNVERIFIED</span></div><div class="attack-fields"><span class="dim">Fields cited:</span> <code>LogonType (3), AuthenticationPackageName (NTLM), LmPackageName (NTLM V2), KeyLength (128) (NTLM alone is common; these fields barely narrow it)</code></div><div class="attack-criteria"><div class="crit-box"><span class="tag">What would confirm it</span><div>A 4624 logon type 9 with seclogo on the source host, or a process opening LSASS (Sysmon Event 10) just before the connection.</div></div><div class="crit-box"><span class="tag">What would rule it out</span><div>Evidence that the user legitimately authenticated interactively on 10.20.4.37 with a typed password or cached credential, or a verified legacy script configured to connect via NTLM by host IP.</div></div></div></div><div class="attack-item"><div class="attack-head"><div class="attack-title"><span class="attack-id">T1078.002</span> Valid Accounts: Domain Accounts</div><span class="badge badge-unverified">UNVERIFIED</span></div><div class="attack-fields"><span class="dim">Fields cited:</span> <code>TargetUserName (j.okafor), TargetDomainName (CORP), TargetUserSid (S-1-5-21-3623811015-3361044348-30300820-1107)</code></div><div class="attack-criteria"><div class="crit-box"><span class="tag">What would confirm it</span><div>Evidence of unauthorized account use (e.g. login originating from an unassigned workstation or external IP while the employee is on leave, impossible travel, or simultaneous sessions from disparate hosts). Candidate only: presenting a valid credential does not prove malice.</div></div><div class="crit-box"><span class="tag">What would rule it out</span><div>Proof that j.okafor was physically present, working on their assigned machine, and performing standard routine business activity as verified by HR and device inventory.</div></div></div></div></div></details>
+<details class="card collapse-card" id="section-detection"><summary class="collapse-summary">Draft detection · untested rule idea (click to expand)</summary><div class="det-block"><div class="draft-badge"><span class="badge badge-unverified">UNVERIFIED</span> Draft idea · untested</div><div class="det-title">Anomalous NTLM Network Logon Fan-out from Single Host</div><div class="det-desc">Flags a single source host performing multiple network logons (type 3) using NTLM authentication across distinct servers or user accounts within a 15-minute window. Note: the thresholds (3 hosts, 2 users, 15 minutes) are guesses, so tune them on real baseline data. Approved_Scanning_Subnets is an environment-specific list you&#x27;d have to supply yourself. Draft idea, untested.</div><div class="tag" style="margin-bottom:6px">Pseudo-query (SIEM-agnostic logic)</div><pre class="det-pseudo"><code>FROM Windows:Security:4624
+WHERE LogonType == 3
+  AND AuthenticationPackageName == &quot;NTLM&quot;
+  AND IpAddress NOT IN (Approved_Scanning_Subnets, Domain_Controllers)
+GROUP BY IpAddress, WINDOW(15m)
+HAVING COUNT_DISTINCT(Computer) &gt;= 3
+    OR COUNT_DISTINCT(TargetUserName) &gt;= 2
+SELECT IpAddress,
+       LIST_UNIQUE(Computer),
+       LIST_UNIQUE(TargetUserName),
+       MIN(TimeGenerated) AS FirstSeen,
+       MAX(TimeGenerated) AS LastSeen</code></pre><dl class="det-meta"><div><dt>Events &amp; Fields Used</dt><dd>EventID 4624 (LogonType=3, AuthenticationPackageName=&#x27;NTLM&#x27;, IpAddress, Computer, TargetUserName); requires external DC Event 4776 or target Event 5140 for share context.</dd></div><div><dt>Likely False Positives</dt><dd>Administrative vulnerability scanners, automated asset discovery engines, or backup software traversing file servers with service accounts over IP addresses.</dd></div></dl><div style="font-size:13px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px"><span class="tag">Data required that this log lacks</span><div style="margin-top:4px;color:var(--dim)">Source process tree and executable path (requires Sysmon Event 3 or EDR on 10.20.4.37), network share names and files touched (requires Event 5140/5145 on FS01), and elevated token validation (Event 4672).</div></div></div></details>
 <div class="eyebrow">Evidence · Windows Security · 4624 type 3</div>
 <h1>4624 · Network logon over NTLM</h1>
 <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> File server FS01 says: <b>the domain account CORP\j.okafor logged on to me over the network</b> from 10.20.4.37 (calling itself WS-0147), using NTLM rather than Kerberos, at 14:32:07 UTC. <span class="badge badge-unknown">UNKNOWN</span> Who was behind it, how the password got there and what happened next all need other logs.</p>
@@ -284,11 +296,6 @@ SecurityEvent
 <div class="card" id="tree-card"><h2>Triage decision tree · follow the paths</h2>
 <p class="dim" style="margin:0 0 16px;font-size:13.5px">Step through the yes/no questions below by checking each named source. Branches collapse and expand to guide triage.</p>
 <div id="tree-root"></div>
-</div>
-
-<div class="card" id="detection-card"><h2>Detection idea · draft rule</h2>
-<div class="draft-badge"><span class="badge badge-unverified">UNVERIFIED</span> Draft idea · untested</div>
-<div id="detection-body"></div>
 </div>
 
 <div class="card"><h2>Normal vs suspicious · same line</h2>
@@ -381,27 +388,6 @@ if(document.getElementById('tree-card')){
   document.getElementById('tree-root').innerHTML=renderTreeNode(DECISION_TREE,0);
  }else{
   document.getElementById('tree-card').style.display='none';
- }
-}
-if(document.getElementById('detection-card')){
- if(DETECTION&&DETECTION.behaviour){
-  document.getElementById('detection-body').innerHTML=`
-   <div class="det-block">
-    <div class="det-title">${esc(DETECTION.behaviour)}</div>
-    <div class="det-desc">${esc(DETECTION.description||'')}</div>
-    <div class="tag" style="margin-bottom:6px">Pseudo-query (SIEM-agnostic logic)</div>
-    <pre class="det-pseudo">${esc(DETECTION.query)}</pre>
-    <dl class="det-meta">
-     <div><dt>Events &amp; Fields Used</dt><dd>${esc(DETECTION.events_fields)}</dd></div>
-     <div><dt>Likely False Positives</dt><dd>${esc(DETECTION.false_positives)}</dd></div>
-    </dl>
-    <div style="font-size:13px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px">
-     <span class="tag" style="color:#f43f5e">Data required that this log lacks</span>
-     <div style="margin-top:4px;color:var(--dim)">${esc(DETECTION.missing_data)}</div>
-    </div>
-   </div>`;
- }else{
-  document.getElementById('detection-card').style.display='none';
  }
 }
 function ctx(m){document.getElementById('bn').classList.toggle('on',m==='n');document.getElementById('bs').classList.toggle('on',m==='s');

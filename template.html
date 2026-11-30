@@ -204,6 +204,7 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 {{NEXT_PIVOTS}}
 {{RAW_LOG_COLLAPSED}}
 {{ATTACK_COLLAPSED}}
+{{DETECTION_COLLAPSED}}
 <div class="eyebrow">Evidence · {{SOURCE}} · {{EVENT_ID}}</div>
 <h1>{{TITLE}}</h1>
 <p class="lede">{{TLDR}}</p>
@@ -251,11 +252,6 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 <div class="card" id="tree-card"><h2>Triage decision tree · follow the paths</h2>
 <p class="dim" style="margin:0 0 16px;font-size:13.5px">Step through the yes/no questions below by checking each named source. Branches collapse and expand to guide triage.</p>
 <div id="tree-root"></div>
-</div>
-
-<div class="card" id="detection-card"><h2>Detection idea · draft rule</h2>
-<div class="draft-badge"><span class="badge badge-unverified">UNVERIFIED</span> Draft idea · untested</div>
-<div id="detection-body"></div>
 </div>
 
 <div class="card"><h2>Normal vs suspicious · same line</h2>
@@ -341,27 +337,6 @@ if(document.getElementById('tree-card')){
   document.getElementById('tree-root').innerHTML=renderTreeNode(DECISION_TREE,0);
  }else{
   document.getElementById('tree-card').style.display='none';
- }
-}
-if(document.getElementById('detection-card')){
- if(DETECTION&&DETECTION.behaviour){
-  document.getElementById('detection-body').innerHTML=`
-   <div class="det-block">
-    <div class="det-title">${esc(DETECTION.behaviour)}</div>
-    <div class="det-desc">${esc(DETECTION.description||'')}</div>
-    <div class="tag" style="margin-bottom:6px">Pseudo-query (SIEM-agnostic logic)</div>
-    <pre class="det-pseudo">${esc(DETECTION.query)}</pre>
-    <dl class="det-meta">
-     <div><dt>Events &amp; Fields Used</dt><dd>${esc(DETECTION.events_fields)}</dd></div>
-     <div><dt>Likely False Positives</dt><dd>${esc(DETECTION.false_positives)}</dd></div>
-    </dl>
-    <div style="font-size:13px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px">
-     <span class="tag" style="color:#f43f5e">Data required that this log lacks</span>
-     <div style="margin-top:4px;color:var(--dim)">${esc(DETECTION.missing_data)}</div>
-    </div>
-   </div>`;
- }else{
-  document.getElementById('detection-card').style.display='none';
  }
 }
 function ctx(m){document.getElementById('bn').classList.toggle('on',m==='n');document.getElementById('bs').classList.toggle('on',m==='s');
