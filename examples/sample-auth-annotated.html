@@ -52,6 +52,9 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 /* Section 5: Context baseline (greyscale) */
 .ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(max-width:760px){.ctx-grid{grid-template-columns:1fr}}
+/* Section 6: Severity & Impact (greyscale) */
+.sev-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.sev-impact{margin:0;font-size:14px;color:var(--text);flex:1;min-width:240px}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -197,6 +200,7 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
     </div>
   </section>
   <section class="card" id="section-context" aria-label="Context"><h2>Context · Is this normal for this user/host?</h2><div class="ctx-grid"><div class="sum-cell"><span class="sum-k">Normal for user / host?</span><span class="sum-v">No baseline data provided <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Baseline</span><span class="sum-v">No historical baseline supplied <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Last-seen</span><span class="sum-v">Not recorded in this log <span class="badge badge-unknown">UNKNOWN</span></span></div></div></section>
+  <section class="card" id="section-severity" aria-label="Severity and impact"><h2>Severity &amp; Impact · What breaks if it's real</h2><div class="sev-row"><div class="action-pills"><span class="action-pill">Low</span><span class="action-pill">Med</span><span class="action-pill">High</span><span class="action-pill active">UNKNOWN</span></div><p class="sev-impact">Impact not supplied in input <span class="badge badge-unknown">UNKNOWN</span>; confirm asset criticality and scope before rating.</p></div></section>
   <div class="eyebrow">Evidence · Annotated View · Linux auth.log / syslog + Plain-text log</div>
   <h1>sample-auth.log</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-auth.log (8 lines). Click any highlighted field or callout to cross-highlight.</p>

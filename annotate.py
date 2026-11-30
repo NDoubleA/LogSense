@@ -285,6 +285,35 @@ def render_context_baseline(baseline_data: Optional[Dict] = None) -> str:
     )
 
 
+def render_severity_impact(
+    severity_data: Optional[Dict] = None,
+    default_impact: str = "Impact not supplied in input [UNKNOWN]; confirm asset criticality and scope before rating.",
+) -> str:
+    """Render Section 6: Severity & Impact (Low/Med/High/UNKNOWN + 'What breaks if it's real').
+    Greyscale, server-side escaped, never invents severity.
+    """
+    s = severity_data if isinstance(severity_data, dict) else {}
+    level = str(s.get("level") or "").strip() or "UNKNOWN"
+    impact = str(s.get("impact") or "").strip() or default_impact
+
+    pills = []
+    for opt in ("Low", "Med", "High"):
+        active = " active" if opt.lower() == level.lower() else ""
+        pills.append(f'<span class="action-pill{active}">{esc(opt)}</span>')
+    if level.upper() == "UNKNOWN":
+        pills.append('<span class="action-pill active">UNKNOWN</span>')
+
+    return (
+        '<section class="card" id="section-severity" aria-label="Severity and impact">'
+        '<h2>Severity &amp; Impact · What breaks if it\'s real</h2>'
+        '<div class="sev-row">'
+        f'<div class="action-pills">{"".join(pills)}</div>'
+        f'<p class="sev-impact">{render_badges(impact)}</p>'
+        '</div>'
+        '</section>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1483,11 +1512,12 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         parsed_lines = [parse_line(i + 1, raw) for i, raw in enumerate(lines_raw)]
         correlate_lines(parsed_lines)
 
-    # Read explicit VERDICT_JSON / ACTION_JSON / SUMMARY_JSON / BASELINE_JSON only if input is a values.json dict
+    # Read explicit VERDICT_JSON / ACTION_JSON / SUMMARY_JSON / BASELINE_JSON / SEVERITY_JSON only if input is a values.json dict
     explicit_verdict = None
     explicit_action = None
     explicit_summary = None
     explicit_baseline = None
+    explicit_severity = None
     if log_path.lower().endswith(".json"):
         try:
             raw_json = json.loads(open(log_path, "r", encoding="utf-8", errors="replace").read())
@@ -1500,6 +1530,8 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
                     explicit_summary = raw_json["SUMMARY_JSON"]
                 if isinstance(raw_json.get("BASELINE_JSON"), dict):
                     explicit_baseline = raw_json["BASELINE_JSON"]
+                if isinstance(raw_json.get("SEVERITY_JSON"), dict):
+                    explicit_severity = raw_json["SEVERITY_JSON"]
         except Exception:
             pass
     verdict_banner = render_verdict_banner(explicit_verdict, suggested=suggested_verdict)
@@ -1511,6 +1543,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
     action_bar = render_action_bar(explicit_action, default_do_now=default_do_now)
     summary_4w = render_summary_4w(explicit_summary or derive_summary_from_lines(parsed_lines, email_meta))
     context_baseline = render_context_baseline(explicit_baseline)
+    severity_impact = render_severity_impact(explicit_severity)
 
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
@@ -1544,6 +1577,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         "ACTION_BAR": action_bar,
         "SUMMARY_BAR": summary_4w,
         "CONTEXT_BASELINE": context_baseline,
+        "SEVERITY_IMPACT": severity_impact,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(

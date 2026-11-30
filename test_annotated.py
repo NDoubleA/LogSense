@@ -338,6 +338,32 @@ def test_context_baseline_placeholder(tmp: str) -> None:
     print("PASS: Section 5 Context baseline shows UNKNOWN placeholder by default and escapes explicit data")
 
 
+def test_severity_and_impact(tmp: str) -> None:
+    import json
+    ex_json = os.path.join(HERE, "example.json")
+    out_def = os.path.join(tmp, "sev-def.html")
+    run_cmd([FILL_PY, ex_json, out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert 'id="section-severity"' in txt
+    assert txt.index('id="section-context"') < txt.index('id="section-severity"')
+    assert '<span class="action-pill active">UNKNOWN</span>' in txt
+
+    data = json.load(open(ex_json, encoding="utf-8"))
+    data["SEVERITY_JSON"] = {
+        "level": "High",
+        "impact": "File server shares exposed <script>alert(1)</script> if account compromised.",
+    }
+    s_json = os.path.join(tmp, "sev-hi.json")
+    json.dump(data, open(s_json, "w", encoding="utf-8"))
+    out_hi = os.path.join(tmp, "sev-hi.html")
+    run_cmd([FILL_PY, s_json, out_hi])
+    txt_hi = open(out_hi, encoding="utf-8").read()
+    assert '<span class="action-pill active">High</span>' in txt_hi
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in txt_hi
+    assert "<script>alert(1)</script>" not in txt_hi
+    print("PASS: Section 6 Severity & Impact defaults UNKNOWN and escapes explicit impact")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -350,6 +376,7 @@ def main() -> None:
         test_summary_4w_above_fold(tmp)
         test_evidence_two_columns(tmp)
         test_context_baseline_placeholder(tmp)
+        test_severity_and_impact(tmp)
     print("ALL TESTS PASSED")
 
 

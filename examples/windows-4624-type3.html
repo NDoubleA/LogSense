@@ -37,6 +37,9 @@ main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
 /* Section 5: Context baseline (greyscale) */
 .ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(max-width:760px){.ctx-grid{grid-template-columns:1fr}}
+/* Section 6: Severity & Impact (greyscale) */
+.sev-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.sev-impact{margin:0;font-size:14px;color:var(--text);flex:1;min-width:240px}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
 h1{font-weight:800;font-size:2.6rem;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.15}
 .lede{color:var(--dim);font-size:1.05rem;max-width:760px;margin:0}
@@ -181,6 +184,7 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 <div class="side con"><h3>Does NOT prove</h3><ul><li><span class="badge badge-unknown">UNKNOWN</span> That <b>the person using j.okafor</b> did it. Proving identity is not the same as proving the person (or that they were <i>permitted</i> to).</li><li><span class="badge badge-unknown">UNKNOWN</span> <b>How the credential was obtained</b>: typed, cached single sign-on, phished, or a stolen hash replayed.</li><li><span class="badge badge-unknown">UNKNOWN</span> <b>Which program</b> on 10.20.4.37 made the connection.</li><li><span class="badge badge-unknown">UNKNOWN</span> <b>What happened next</b>: files read, shares touched, processes started (needs 5140/5145, 4688 or Sysmon 1, 4672).</li><li><span class="badge badge-unverified">UNVERIFIED</span> That the machine is really named WS-0147: NTLM lets the client choose that name.</li><li><span class="badge badge-unverified">UNVERIFIED</span> That the password was guessed. A 4624 is a <i>success</i>, not a brute-force signal by itself.</li></ul></div>
 </div></section>
 <section class="card" id="section-context" aria-label="Context"><h2>Context · Is this normal for this user/host?</h2><div class="ctx-grid"><div class="sum-cell"><span class="sum-k">Normal for user / host?</span><span class="sum-v">No baseline data provided <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Baseline</span><span class="sum-v">No historical baseline supplied <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Last-seen</span><span class="sum-v">Not recorded in this log <span class="badge badge-unknown">UNKNOWN</span></span></div></div></section>
+<section class="card" id="section-severity" aria-label="Severity and impact"><h2>Severity &amp; Impact · What breaks if it's real</h2><div class="sev-row"><div class="action-pills"><span class="action-pill">Low</span><span class="action-pill">Med</span><span class="action-pill">High</span><span class="action-pill active">UNKNOWN</span></div><p class="sev-impact">Impact not supplied in input <span class="badge badge-unknown">UNKNOWN</span>; confirm asset criticality and scope before rating.</p></div></section>
 <div class="eyebrow">Evidence · Windows Security · 4624 type 3</div>
 <h1>4624 · Network logon over NTLM</h1>
 <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> File server FS01 says: <b>the domain account CORP\j.okafor logged on to me over the network</b> from 10.20.4.37 (calling itself WS-0147), using NTLM rather than Kerberos, at 14:32:07 UTC. <span class="badge badge-unknown">UNKNOWN</span> Who was behind it, how the password got there and what happened next all need other logs.</p>
