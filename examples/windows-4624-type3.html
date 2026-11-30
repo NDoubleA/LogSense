@@ -236,6 +236,15 @@ SELECT IpAddress,
        LIST_UNIQUE(TargetUserName),
        MIN(TimeGenerated) AS FirstSeen,
        MAX(TimeGenerated) AS LastSeen</code></pre><dl class="det-meta"><div><dt>Events &amp; Fields Used</dt><dd>EventID 4624 (LogonType=3, AuthenticationPackageName=&#x27;NTLM&#x27;, IpAddress, Computer, TargetUserName); requires external DC Event 4776 or target Event 5140 for share context.</dd></div><div><dt>Likely False Positives</dt><dd>Administrative vulnerability scanners, automated asset discovery engines, or backup software traversing file servers with service accounts over IP addresses.</dd></div></dl><div style="font-size:13px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px"><span class="tag">Data required that this log lacks</span><div style="margin-top:4px;color:var(--dim)">Source process tree and executable path (requires Sysmon Event 3 or EDR on 10.20.4.37), network share names and files touched (requires Event 5140/5145 on FS01), and elevated token validation (Event 4672).</div></div></div></details>
+<details class="card collapse-card" id="section-escalation"><summary class="collapse-summary">Escalation note · copy-paste draft (click to expand)</summary><div class="pivot-qbar" style="margin-top:0"><span class="sum-k">Draft ticket / escalation text</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('esc-note-body',this)">Copy Escalation Note</button></div><pre class="pivot-pre" id="esc-note-body"><code>## SOC Escalation Note (Draft — Verify Before Sending)
+- Verdict: UNVERIFIED - analyst to decide
+- Action: Monitor
+- Severity: UNKNOWN
+- Who: j.okafor
+- What: 4624 · Network logon over NTLM
+- Where: FS01.corp.example.local from 10.20.4.37
+- When: 2026-10-21T14:32:07.512Z
+- Analyst notes: Verify corroborating telemetry in Next Pivots before closing or escalating.</code></pre></details>
 <div class="eyebrow">Evidence · Windows Security · 4624 type 3</div>
 <h1>4624 · Network logon over NTLM</h1>
 <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> File server FS01 says: <b>the domain account CORP\j.okafor logged on to me over the network</b> from 10.20.4.37 (calling itself WS-0147), using NTLM rather than Kerberos, at 14:32:07 UTC. <span class="badge badge-unknown">UNKNOWN</span> Who was behind it, how the password got there and what happened next all need other logs.</p>

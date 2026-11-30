@@ -260,6 +260,15 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   </details>
   <details class="card collapse-card" id="section-attack"><summary class="collapse-summary">ATT&amp;CK mapping · candidate techniques (click to expand)</summary><p class="dim" style="margin:0"><span class="badge badge-unverified">UNVERIFIED</span> No ATT&amp;CK technique confirmed from this log alone; corroborate with surrounding telemetry.</p></details>
   <details class="card collapse-card" id="section-detection"><summary class="collapse-summary">Draft detection · untested rule idea (click to expand)</summary><p class="dim" style="margin:0"><span class="badge badge-unverified">UNVERIFIED</span> No draft detection supplied for this log; validate logic and false positives against baseline telemetry before deploying.</p></details>
+  <details class="card collapse-card" id="section-escalation"><summary class="collapse-summary">Escalation note · copy-paste draft (click to expand)</summary><div class="pivot-qbar" style="margin-top:0"><span class="sum-k">Draft ticket / escalation text</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('esc-note-body',this)">Copy Escalation Note</button></div><pre class="pivot-pre" id="esc-note-body"><code>## SOC Escalation Note (Draft — Verify Before Sending)
+- Verdict: UNVERIFIED - analyst to decide
+- Action: Monitor
+- Severity: UNKNOWN
+- Who: admin, j.okafor, m.chen
+- What: Accepted publickey; Invalid user
+- Where: app01 from 10.20.4.12, 198.51.100.44
+- When: Oct 21 14:10:02 → Oct 21 14:35:00
+- Analyst notes: Verify corroborating telemetry in Next Pivots before closing or escalating.</code></pre></details>
   <div class="eyebrow">Evidence · Annotated View · Linux auth.log / syslog + Plain-text log</div>
   <h1>sample-auth.log</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-auth.log (8 lines). Click any highlighted field or callout to cross-highlight.</p>

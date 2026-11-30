@@ -460,6 +460,49 @@ def test_detection_collapsed_server_rendered(tmp: str) -> None:
     print("PASS: Section 10 Draft Detection is collapsed and server-rendered without innerHTML")
 
 
+def test_escalation_note_collapsed_and_copyable(tmp: str) -> None:
+    import json
+    ordered_ids = [
+        'id="section-verdict"',
+        'id="section-action"',
+        'id="section-summary"',
+        'id="section-evidence"',
+        'id="section-context"',
+        'id="section-severity"',
+        'id="section-pivots"',
+        'id="section-raw"',
+        'id="section-attack"',
+        'id="section-detection"',
+        'id="section-escalation"',
+    ]
+
+    # 1. Verify full 1->11 DOM order in fill.py + Copy button + XSS escaping
+    ex_json = os.path.join(HERE, "example.json")
+    data = json.load(open(ex_json, encoding="utf-8"))
+    data["ESCALATION_NOTE"] = "Escalate to Tier 2: <script>alert(1)</script>"
+    e_json = os.path.join(tmp, "esc.json")
+    json.dump(data, open(e_json, "w", encoding="utf-8"))
+    out_def = os.path.join(tmp, "esc-def.html")
+    run_cmd([FILL_PY, e_json, out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert '<details class="card collapse-card" id="section-escalation">' in txt
+    assert "Copy Escalation Note" in txt
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in txt
+    assert "<script>alert(1)</script>" not in txt
+    positions = [txt.index(sec) for sec in ordered_ids]
+    assert positions == sorted(positions), f"fill.py 1->11 DOM order broken: {positions}"
+
+    # 2. Verify full 1->11 DOM order in annotate.py
+    out_ann = os.path.join(tmp, "esc-ann.html")
+    run_cmd([ANNOTATE_PY, os.path.join(HERE, "examples", "sample-phish-email.eml"), out_ann])
+    txt_ann = open(out_ann, encoding="utf-8").read()
+    assert '<details class="card collapse-card" id="section-escalation">' in txt_ann
+    assert "Copy Escalation Note" in txt_ann
+    pos_ann = [txt_ann.index(sec) for sec in ordered_ids]
+    assert pos_ann == sorted(pos_ann), f"annotate.py 1->11 DOM order broken: {pos_ann}"
+    print("PASS: Section 11 Escalation Note collapsed/copyable and full 1->11 DOM order verified")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -477,6 +520,7 @@ def main() -> None:
         test_raw_log_once_and_collapsed(tmp)
         test_attack_collapsed_server_rendered(tmp)
         test_detection_collapsed_server_rendered(tmp)
+        test_escalation_note_collapsed_and_copyable(tmp)
     print("ALL TESTS PASSED")
 
 

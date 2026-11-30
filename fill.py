@@ -77,21 +77,30 @@ from annotate import (
     render_attack_collapsed,
     render_context_baseline,
     render_detection_collapsed,
+    render_escalation_note_collapsed,
     render_next_pivots,
     render_raw_log_collapsed,
     render_severity_impact,
     render_summary_4w,
     render_verdict_banner,
 )
+_summary_dict = vals.get("SUMMARY_JSON") or derive_summary_from_values(vals)
 vals["VERDICT_BANNER"] = render_verdict_banner(vals.get("VERDICT_JSON"))
 vals["ACTION_BAR"] = render_action_bar(vals.get("ACTION_JSON"))
-vals["SUMMARY_BAR"] = render_summary_4w(vals.get("SUMMARY_JSON") or derive_summary_from_values(vals))
+vals["SUMMARY_BAR"] = render_summary_4w(_summary_dict)
 vals["CONTEXT_BASELINE"] = render_context_baseline(vals.get("BASELINE_JSON"))
 vals["SEVERITY_IMPACT"] = render_severity_impact(vals.get("SEVERITY_JSON"))
 vals["NEXT_PIVOTS"] = render_next_pivots(build_pivot_queries_from_values(vals))
 vals["RAW_LOG_COLLAPSED"] = render_raw_log_collapsed(vals.get("RAW_JSON"))
 vals["ATTACK_COLLAPSED"] = render_attack_collapsed(vals.get("ATTACK_JSON"))
 vals["DETECTION_COLLAPSED"] = render_detection_collapsed(vals.get("DETECTION_JSON"))
+vals["ESCALATION_COLLAPSED"] = render_escalation_note_collapsed(
+    explicit_note=vals.get("ESCALATION_NOTE"),
+    verdict_data=vals.get("VERDICT_JSON"),
+    action_data=vals.get("ACTION_JSON"),
+    summary_data=_summary_dict,
+    severity_data=vals.get("SEVERITY_JSON"),
+)
 
 vals = replace_badges(vals)
 

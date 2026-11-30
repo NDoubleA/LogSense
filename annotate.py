@@ -568,6 +568,48 @@ def render_detection_collapsed(det_data=None) -> str:
     )
 
 
+def render_escalation_note_collapsed(
+    explicit_note: Optional[str] = None,
+    verdict_data: Optional[Dict] = None,
+    action_data: Optional[Dict] = None,
+    summary_data: Optional[Dict] = None,
+    severity_data: Optional[Dict] = None,
+) -> str:
+    """Render Section 11: Copy-paste Escalation Note draft, collapsed by default, server-side escaped."""
+    if explicit_note and str(explicit_note).strip():
+        note_text = str(explicit_note).strip()
+    else:
+        v = verdict_data if isinstance(verdict_data, dict) else {}
+        a = action_data if isinstance(action_data, dict) else {}
+        s = summary_data if isinstance(summary_data, dict) else {}
+        sv = severity_data if isinstance(severity_data, dict) else {}
+        verdict_txt = str(v.get("verdict") or "").strip() or "UNVERIFIED - analyst to decide"
+        action_txt = str(a.get("action") or "").strip() or "Monitor"
+        sev_txt = str(sv.get("level") or "").strip() or "UNKNOWN"
+        note_text = "\n".join([
+            "## SOC Escalation Note (Draft — Verify Before Sending)",
+            f"- Verdict: {verdict_txt}",
+            f"- Action: {action_txt}",
+            f"- Severity: {sev_txt}",
+            f"- Who: {s.get('who', 'UNKNOWN')}",
+            f"- What: {s.get('what', 'UNKNOWN')}",
+            f"- Where: {s.get('where', 'UNKNOWN')}",
+            f"- When: {s.get('when', 'UNKNOWN')}",
+            "- Analyst notes: Verify corroborating telemetry in Next Pivots before closing or escalating.",
+        ])
+
+    return (
+        '<details class="card collapse-card" id="section-escalation">'
+        '<summary class="collapse-summary">Escalation note · copy-paste draft (click to expand)</summary>'
+        '<div class="pivot-qbar" style="margin-top:0">'
+        '<span class="sum-k">Draft ticket / escalation text</span>'
+        '<button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById(\'esc-note-body\',this)">Copy Escalation Note</button>'
+        '</div>'
+        f'<pre class="pivot-pre" id="esc-note-body"><code>{esc(note_text)}</code></pre>'
+        '</details>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1822,14 +1864,26 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
     attack_collapsed = render_attack_collapsed(attack_items)
 
     det_data = {}
+    explicit_esc_note = None
     if log_path.lower().endswith(".json"):
         try:
             rj = json.loads(open(log_path, "r", encoding="utf-8", errors="replace").read())
-            if isinstance(rj, dict) and isinstance(rj.get("DETECTION_JSON"), dict):
-                det_data = rj["DETECTION_JSON"]
+            if isinstance(rj, dict):
+                if isinstance(rj.get("DETECTION_JSON"), dict):
+                    det_data = rj["DETECTION_JSON"]
+                if rj.get("ESCALATION_NOTE"):
+                    explicit_esc_note = str(rj["ESCALATION_NOTE"])
         except Exception:
             pass
     detection_collapsed = render_detection_collapsed(det_data)
+    summary_dict = explicit_summary or derive_summary_from_lines(parsed_lines, email_meta)
+    escalation_collapsed = render_escalation_note_collapsed(
+        explicit_note=explicit_esc_note,
+        verdict_data=explicit_verdict,
+        action_data=explicit_action,
+        summary_data=summary_dict,
+        severity_data=explicit_severity,
+    )
 
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
@@ -1867,6 +1921,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         "NEXT_PIVOTS": next_pivots,
         "ATTACK_COLLAPSED": attack_collapsed,
         "DETECTION_COLLAPSED": detection_collapsed,
+        "ESCALATION_COLLAPSED": escalation_collapsed,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(
