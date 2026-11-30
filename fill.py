@@ -70,8 +70,9 @@ vals.setdefault("DECISION_TREE_JSON", {})
 vals.setdefault("ATTACK_JSON", [])
 vals.setdefault("DETECTION_JSON", {})
 
-from annotate import render_verdict_banner
+from annotate import render_action_bar, render_verdict_banner
 vals["VERDICT_BANNER"] = render_verdict_banner(vals.get("VERDICT_JSON"))
+vals["ACTION_BAR"] = render_action_bar(vals.get("ACTION_JSON"))
 
 vals = replace_badges(vals)
 

@@ -35,6 +35,14 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 .verdict-label{font:800 15px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .verdict-conf,.verdict-suggested{font:600 11.5px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid #ffffff22;background:#00000040;color:var(--text)}
 .verdict-reason{margin:5px 0 0;font-size:13.5px;color:var(--text)}
+/* Section 2: Action Bar (greyscale) */
+.action-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:0 0 14px}
+.action-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.action-tag{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.action-pills{display:inline-flex;gap:6px}
+.action-pill{font:600 11.5px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:#0c0c10}
+.action-pill.active{border-color:#e8e8ec;color:#09090b;background:#e8e8ec}
+.action-now{font-size:13.5px;color:var(--text);flex:1;min-width:220px}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -151,6 +159,7 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
 <body>
 <main>
   <section class="verdict-banner verdict-amber" id="section-verdict" aria-label="Verdict"><div class="verdict-row"><span class="verdict-label">UNVERIFIED - analyst to decide</span><span class="verdict-suggested">Suggested: SUSPICIOUS (tool)</span></div><p class="verdict-reason">No analyst verdict supplied in input; review evidence below before deciding.</p></section>
+  <section class="action-bar" id="section-action" aria-label="Action"><div class="action-left"><span class="action-tag">Action</span><div class="action-pills"><span class="action-pill">Close</span><span class="action-pill active">Monitor</span><span class="action-pill">Escalate</span></div></div><div class="action-now"><span class="action-tag">Do this now</span> Check the defanged URLs/IPs in URLScan &amp; VirusTotal (manual lookup) before deciding.</div></section>
   <div class="eyebrow">Evidence · Annotated View · Email Headers / Body (.eml)</div>
   <h1>sample-phish-email.eml</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-phish-email.eml (24 lines). Click any highlighted field or callout to cross-highlight.</p>

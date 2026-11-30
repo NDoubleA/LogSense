@@ -241,6 +241,32 @@ def test_verdict_defaults_unverified(tmp: str) -> None:
     print("PASS: Section 1 Verdict Banner defaults UNVERIFIED and renders explicit verdicts safely")
 
 
+def test_action_section(tmp: str) -> None:
+    import json
+    ex_json = os.path.join(HERE, "example.json")
+    out_def = os.path.join(tmp, "act-def.html")
+    run_cmd([FILL_PY, ex_json, out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert 'id="section-action"' in txt
+    assert txt.index('id="section-verdict"') < txt.index('id="section-action"')
+    assert '<span class="action-pill active">Monitor</span>' in txt
+
+    data = json.load(open(ex_json, encoding="utf-8"))
+    data["ACTION_JSON"] = {
+        "action": "Escalate",
+        "do_now": "Check <b>session</b> <script>alert(1)</script> on FS01",
+    }
+    esc_json = os.path.join(tmp, "act-esc.json")
+    json.dump(data, open(esc_json, "w", encoding="utf-8"))
+    out_esc = os.path.join(tmp, "act-esc.html")
+    run_cmd([FILL_PY, esc_json, out_esc])
+    txt_esc = open(out_esc, encoding="utf-8").read()
+    assert '<span class="action-pill active">Escalate</span>' in txt_esc
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in txt_esc
+    assert "<script>alert(1)</script>" not in txt_esc
+    print("PASS: Section 2 Action Bar renders after Verdict and escapes do_now safely")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -249,6 +275,7 @@ def main() -> None:
         test_cloudtrail_entra_firewall(tmp)
         test_phishing_email_eml(tmp)
         test_verdict_defaults_unverified(tmp)
+        test_action_section(tmp)
     print("ALL TESTS PASSED")
 
 

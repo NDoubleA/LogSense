@@ -151,6 +151,33 @@ def render_verdict_banner(
     )
 
 
+def render_action_bar(
+    action_data: Optional[Dict] = None,
+    default_do_now: str = "Review the Evidence and Next Pivots below to confirm whether this activity was expected.",
+) -> str:
+    """Render Section 2: Action Bar (Close / Monitor / Escalate + one 'Do this now' line).
+    Greyscale only, server-side escaped, never issues containment commands by default.
+    """
+    a_obj = action_data if isinstance(action_data, dict) else {}
+    action_val = str(a_obj.get("action") or "").strip() or "Monitor"
+    do_now = str(a_obj.get("do_now") or "").strip() or default_do_now
+
+    pills = []
+    for opt in ("Close", "Monitor", "Escalate"):
+        active = " active" if opt.lower() == action_val.lower() else ""
+        pills.append(f'<span class="action-pill{active}">{esc(opt)}</span>')
+
+    return (
+        f'<section class="action-bar" id="section-action" aria-label="Action">'
+        f'<div class="action-left">'
+        f'<span class="action-tag">Action</span>'
+        f'<div class="action-pills">{"".join(pills)}</div>'
+        f'</div>'
+        f'<div class="action-now"><span class="action-tag">Do this now</span> {esc(do_now)}</div>'
+        f'</section>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1324,16 +1351,26 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         parsed_lines = [parse_line(i + 1, raw) for i, raw in enumerate(lines_raw)]
         correlate_lines(parsed_lines)
 
-    # Read explicit VERDICT_JSON only if input is a values.json dict (never invent one)
+    # Read explicit VERDICT_JSON / ACTION_JSON only if input is a values.json dict (never invent a verdict)
     explicit_verdict = None
+    explicit_action = None
     if log_path.lower().endswith(".json"):
         try:
             raw_json = json.loads(open(log_path, "r", encoding="utf-8", errors="replace").read())
-            if isinstance(raw_json, dict) and isinstance(raw_json.get("VERDICT_JSON"), dict):
-                explicit_verdict = raw_json["VERDICT_JSON"]
+            if isinstance(raw_json, dict):
+                if isinstance(raw_json.get("VERDICT_JSON"), dict):
+                    explicit_verdict = raw_json["VERDICT_JSON"]
+                if isinstance(raw_json.get("ACTION_JSON"), dict):
+                    explicit_action = raw_json["ACTION_JSON"]
         except Exception:
             pass
     verdict_banner = render_verdict_banner(explicit_verdict, suggested=suggested_verdict)
+    default_do_now = (
+        "Check the defanged URLs/IPs in URLScan & VirusTotal (manual lookup) before deciding."
+        if email_meta is not None
+        else "Review the Evidence and Next Pivots below to confirm whether this activity was expected."
+    )
+    action_bar = render_action_bar(explicit_action, default_do_now=default_do_now)
 
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
@@ -1363,6 +1400,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
 
     replacements = {
         "VERDICT_BANNER": verdict_banner,
+        "ACTION_BAR": action_bar,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(
