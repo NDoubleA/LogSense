@@ -127,10 +127,13 @@ mark.hl.focused{outline:2px solid #fff;filter:brightness(1.2)}
 .callout-k{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-right:5px}
 .no-callouts{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
 
-/* What this can't prove */
-.cant-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:760px){.cant-list{grid-template-columns:1fr}}
-.cant-item{border:1px solid #f43f5e33;border-left:3px solid var(--red);border-radius:12px;background:#0d0d11;padding:12px 14px;font-size:13.5px;line-height:1.5}
+/* Section 4: Evidence two columns (greyscale) */
+.ev-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.ev-split{grid-template-columns:1fr}}
+.ev-col{border:1px solid var(--line);border-radius:12px;background:#0d0d11;padding:14px 16px}
+.ev-col h3{margin:0 0 10px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
+.ev-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ev-item,.cant-item{border:1px solid var(--line);border-left:3px solid #52525b;border-radius:10px;background:#111116;padding:10px 12px;font-size:13px;line-height:1.45}
 .cant-item strong{color:var(--text)}
 
 /* Optional Email Triage 5-Step Assistant */
@@ -167,6 +170,31 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   <section class="verdict-banner verdict-amber" id="section-verdict" aria-label="Verdict"><div class="verdict-row"><span class="verdict-label">UNVERIFIED - analyst to decide</span><span class="verdict-suggested">Suggested: SUSPICIOUS (tool)</span></div><p class="verdict-reason">No analyst verdict supplied in input; review evidence below before deciding.</p></section>
   <section class="action-bar" id="section-action" aria-label="Action"><div class="action-left"><span class="action-tag">Action</span><div class="action-pills"><span class="action-pill">Close</span><span class="action-pill active">Monitor</span><span class="action-pill">Escalate</span></div></div><div class="action-now"><span class="action-tag">Do this now</span> Check the defanged URLs/IPs in URLScan &amp; VirusTotal (manual lookup) before deciding.</div></section>
   <section class="summary-4w" id="section-summary" aria-label="Summary"><div class="sum-cell"><span class="sum-k">Who</span><span class="sum-v">info@it-beauty.net</span></div><div class="sum-cell"><span class="sum-k">What</span><span class="sum-v">Email: *ｉｔ_ＢＥＡＵＴＹ &quot;Confirm receive funds, code receipts: YE52309550/8088705.&quot;</span></div><div class="sum-cell"><span class="sum-k">Where</span><span class="sum-v">mx.google.com · from 163.44.185.72</span></div><div class="sum-cell"><span class="sum-k">When</span><span class="sum-v">Tue, 24 Nov 2026 03:13:12 +0000</span></div></section>
+  <section class="card" id="section-evidence" aria-label="Evidence">
+    <h2>Evidence · Proves vs Does NOT prove</h2>
+    <div class="ev-split">
+      <div class="ev-col">
+        <h3>Proves</h3>
+        <ul class="ev-list"><li class="ev-item"><code>L1 · Delivered-To=recipient@example.com</code> — <span class="badge badge-confirmed">CONFIRMED</span> Delivered-To records recipient &#x27;recipient@example.com&#x27;.</li>
+<li class="ev-item"><code>L2 · Received.by=2002:a05:640c:c008:10b0:283:e2ab:2c27</code> — <span class="badge badge-confirmed">CONFIRMED</span> Mail server &#x27;2002:a05:640c:c008:10b0:283:e2ab:2c27&#x27; recorded receiving this hop.</li>
+<li class="ev-item"><code>L4 · ARC-Authentication-Results.spf=pass</code> — <span class="badge badge-confirmed">CONFIRMED</span> ARC-Authentication-Results recorded spf=pass.</li>
+<li class="ev-item"><code>L5 · Return-Path=info@it-beauty.net</code> — <span class="badge badge-confirmed">CONFIRMED</span> Envelope bounce address (Return-Path) is &#x27;info@it-beauty.net&#x27;. <span class="badge badge-confirmed">CONFIRMED</span> Domain aligns with From header.</li>
+<li class="ev-item"><code>L6 · Received.ip=163.44.185.72</code> — <span class="badge badge-confirmed">CONFIRMED</span> Receiving MTA recorded connecting server IP 163.44.185.72 in this Received hop.</li>
+<li class="ev-item"><code>L6 · Received.from=std005.phy.lolipop.jp</code> — <span class="badge badge-confirmed">CONFIRMED</span> Hop records sending host &#x27;std005.phy.lolipop.jp&#x27;.</li>
+<li class="ev-item"><code>L6 · Received.by=mx.google.com</code> — <span class="badge badge-confirmed">CONFIRMED</span> Mail server &#x27;mx.google.com&#x27; recorded receiving this hop.</li>
+<li class="ev-item"><code>L7 · client-ip=163.44.185.72</code> — <span class="badge badge-confirmed">CONFIRMED</span> SPF check evaluated connecting client IP 163.44.185.72.</li></ul>
+      </div>
+      <div class="ev-col">
+        <h3>Does NOT prove (What this can't prove)</h3>
+        <ul class="ev-list"><li class="cant-item"><strong>Who was physically at the keyboard:</strong> <span class="badge badge-unknown">UNKNOWN</span> A username or valid credential in a log proves which account was used, not which human operated it.</li>
+<li class="cant-item"><strong>How credentials were obtained:</strong> <span class="badge badge-unknown">UNKNOWN</span> These log lines cannot show whether a password, key, or token was entered normally, reused, phished, or stolen.</li>
+<li class="cant-item"><strong>Intent or business authorization:</strong> <span class="badge badge-unverified">UNVERIFIED</span> Failed logins, NTLM use, or elevated commands can be caused by mistyped passwords, legacy scripts, or approved admin work as well as unauthorized activity.</li>
+<li class="cant-item"><strong>What happened before or after these lines:</strong> <span class="badge badge-unknown">UNKNOWN</span> This file only reflects what this sensor saw during these lines; it cannot show files accessed, commands run inside a session, or activity on other hosts.</li>
+<li class="cant-item"><strong>What the external link hosts (until checked safely):</strong> <span class="badge badge-unknown">UNKNOWN</span> Raw email headers and body show the URL string only; the live landing page, redirects, and reputation must be checked in URLScan and VirusTotal without clicking.</li>
+<li class="cant-item"><strong>That SPF/DMARC pass equals a legitimate email:</strong> <span class="badge badge-unverified">UNVERIFIED</span> SPF and DMARC pass only prove the From domain&#x27;s authorised server sent the message—abused web contact forms and compromised mailboxes also pass SPF/DMARC.</li></ul>
+      </div>
+    </div>
+  </section>
   <div class="eyebrow">Evidence · Annotated View · Email Headers / Body (.eml)</div>
   <h1>sample-phish-email.eml</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-phish-email.eml (24 lines). Click any highlighted field or callout to cross-highlight.</p>
@@ -386,16 +414,6 @@ Domain (L22, Body URL): te[.]legra[.]ph</pre>
 - Consider reviewing sender/domain filtering options with email administrators if confirmed abusive.</pre>
   </div>
 
-
-  <div class="card">
-    <h2>What this can't prove</h2>
-    <ul class="cant-list"><li class="cant-item"><strong>Who was physically at the keyboard:</strong> <span class="badge badge-unknown">UNKNOWN</span> A username or valid credential in a log proves which account was used, not which human operated it.</li>
-<li class="cant-item"><strong>How credentials were obtained:</strong> <span class="badge badge-unknown">UNKNOWN</span> These log lines cannot show whether a password, key, or token was entered normally, reused, phished, or stolen.</li>
-<li class="cant-item"><strong>Intent or business authorization:</strong> <span class="badge badge-unverified">UNVERIFIED</span> Failed logins, NTLM use, or elevated commands can be caused by mistyped passwords, legacy scripts, or approved admin work as well as unauthorized activity.</li>
-<li class="cant-item"><strong>What happened before or after these lines:</strong> <span class="badge badge-unknown">UNKNOWN</span> This file only reflects what this sensor saw during these lines; it cannot show files accessed, commands run inside a session, or activity on other hosts.</li>
-<li class="cant-item"><strong>What the external link hosts (until checked safely):</strong> <span class="badge badge-unknown">UNKNOWN</span> Raw email headers and body show the URL string only; the live landing page, redirects, and reputation must be checked in URLScan and VirusTotal without clicking.</li>
-<li class="cant-item"><strong>That SPF/DMARC pass equals a legitimate email:</strong> <span class="badge badge-unverified">UNVERIFIED</span> SPF and DMARC pass only prove the From domain&#x27;s authorised server sent the message—abused web contact forms and compromised mailboxes also pass SPF/DMARC.</li></ul>
-  </div>
 
   <p class="footer-note">Generated read-only from the input log. No containment actions are prescribed; verify all inferred and unverified items against corroborating logs.</p>
 </main>

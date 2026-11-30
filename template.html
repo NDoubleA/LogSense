@@ -49,8 +49,8 @@ h3{margin:0 0 10px;font-size:1rem}
 @media(max-width:760px){.split,.three{grid-template-columns:1fr}}
 .side{border-radius:16px;padding:20px 22px;border:1px solid}
 .side ul{margin:0;padding-left:18px}.side li{margin:6px 0}
-.pro{background:var(--greenbg);border-color:#4ade8040}.pro h3{color:var(--green)}
-.con{background:var(--redbg);border-color:#f43f5e40}.con h3{color:var(--red)}
+.pro{background:#121216;border-color:var(--line)}.pro h3{color:var(--text)}
+.con{background:#121216;border-color:var(--line)}.con h3{color:var(--dim)}
 .chip{display:inline-block;font:600 12px 'JetBrains Mono',monospace;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#0006;margin:2px 4px 2px 0}
 code{font:13px 'JetBrains Mono',monospace;background:#000;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:#e8e8ec}
 button{font:500 14px Inter,sans-serif;color:var(--text);background:#1d1d22;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;transition:.15s}
@@ -172,6 +172,11 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 {{VERDICT_BANNER}}
 {{ACTION_BAR}}
 {{SUMMARY_BAR}}
+<section class="card" id="section-evidence" aria-label="Evidence"><h2>Evidence · Proves vs Does NOT prove</h2>
+<div class="split">
+<div class="side pro"><h3>Proves</h3>{{PROVES}}</div>
+<div class="side con"><h3>Does NOT prove</h3>{{NOT_PROVES}}</div>
+</div></section>
 <div class="eyebrow">Evidence · {{SOURCE}} · {{EVENT_ID}}</div>
 <h1>{{TITLE}}</h1>
 <p class="lede">{{TLDR}}</p>
@@ -208,12 +213,6 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 <div class="pib"><span class="tag">Identity (who)</span><p>{{WHO}}</p></div>
 <div class="pib"><span class="tag">Process (what ran)</span><p>{{WHAT_RAN}}</p></div>
 <div class="pib"><span class="tag">Boundary (who recorded it)</span><p>{{BOUNDARY}}</p></div>
-</div></div>
-
-<div class="card"><h2>Proves vs does NOT prove</h2>
-<div class="split">
-<div class="side pro"><h3>✔ This line proves</h3>{{PROVES}}</div>
-<div class="side con"><h3>✘ It does NOT prove</h3>{{NOT_PROVES}}</div>
 </div></div>
 
 <div class="card"><h2>Blind spot</h2>

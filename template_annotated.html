@@ -127,10 +127,13 @@ mark.hl.focused{outline:2px solid #fff;filter:brightness(1.2)}
 .callout-k{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-right:5px}
 .no-callouts{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
 
-/* What this can't prove */
-.cant-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:760px){.cant-list{grid-template-columns:1fr}}
-.cant-item{border:1px solid #f43f5e33;border-left:3px solid var(--red);border-radius:12px;background:#0d0d11;padding:12px 14px;font-size:13.5px;line-height:1.5}
+/* Section 4: Evidence two columns (greyscale) */
+.ev-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.ev-split{grid-template-columns:1fr}}
+.ev-col{border:1px solid var(--line);border-radius:12px;background:#0d0d11;padding:14px 16px}
+.ev-col h3{margin:0 0 10px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
+.ev-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ev-item,.cant-item{border:1px solid var(--line);border-left:3px solid #52525b;border-radius:10px;background:#111116;padding:10px 12px;font-size:13px;line-height:1.45}
 .cant-item strong{color:var(--text)}
 
 /* Optional Email Triage 5-Step Assistant */
@@ -167,6 +170,19 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   {{VERDICT_BANNER}}
   {{ACTION_BAR}}
   {{SUMMARY_BAR}}
+  <section class="card" id="section-evidence" aria-label="Evidence">
+    <h2>Evidence · Proves vs Does NOT prove</h2>
+    <div class="ev-split">
+      <div class="ev-col">
+        <h3>Proves</h3>
+        <ul class="ev-list">{{PROVES_ITEMS}}</ul>
+      </div>
+      <div class="ev-col">
+        <h3>Does NOT prove (What this can't prove)</h3>
+        <ul class="ev-list">{{CANT_PROVE_ITEMS}}</ul>
+      </div>
+    </div>
+  </section>
   <div class="eyebrow">Evidence · Annotated View · {{LOG_FORMAT}}</div>
   <h1>{{TITLE}}</h1>
   <p class="lede">{{SUBTITLE}}</p>
@@ -211,11 +227,6 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   </div>
 
   {{EMAIL_TRIAGE_CARD}}
-
-  <div class="card">
-    <h2>What this can't prove</h2>
-    <ul class="cant-list">{{CANT_PROVE_ITEMS}}</ul>
-  </div>
 
   <p class="footer-note">Generated read-only from the input log. No containment actions are prescribed; verify all inferred and unverified items against corroborating logs.</p>
 </main>

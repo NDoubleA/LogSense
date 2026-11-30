@@ -1376,6 +1376,31 @@ def build_plain_english_impact(lines: List[ParsedLine]) -> Tuple[str, str]:
     return render_badges(line1), render_badges(line2)
 
 
+def build_proves_items(lines: List[ParsedLine]) -> str:
+    """Build concise greyscale 'Proves' bullet list strictly from CONFIRMED parsed highlights."""
+    items: List[str] = []
+    seen = set()
+    for ln in lines:
+        for hl in ln.highlights:
+            if hl.claim_label == "CONFIRMED":
+                key = (hl.field_name, hl.value)
+                if key in seen:
+                    continue
+                seen.add(key)
+                items.append(
+                    f'<li class="ev-item"><code>L{hl.line_no} · {esc(hl.field_name)}={esc(hl.value)}</code> — {render_badges(hl.proves)}</li>'
+                )
+                if len(items) >= 8:
+                    break
+        if len(items) >= 8:
+            break
+    if not items:
+        items.append(
+            f'<li class="ev-item">{render_badges(f"[CONFIRMED] {len(lines)} raw log line(s) recorded by this sensor.")}</li>'
+        )
+    return "\n".join(items)
+
+
 def build_cant_prove_items(lines: List[ParsedLine], extra_items: Optional[List[Tuple[str, str]]] = None) -> str:
     items: List[Tuple[str, str]] = [
         (
@@ -1478,6 +1503,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
 
     flow_svg, flow_note = build_flow_svg(parsed_lines)
     annotated_rows = render_annotated_rows(parsed_lines)
+    proves_items = build_proves_items(parsed_lines)
 
     example_badge = (
         '<span class="chip" style="color:#9494a0;border-color:#3a3a44">Example data: synthetic / redacted</span>'
@@ -1508,6 +1534,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         "FLOW_NOTE": flow_note,
         "ANNOTATED_ROWS": annotated_rows,
         "EMAIL_TRIAGE_CARD": email_triage_card,
+        "PROVES_ITEMS": proves_items,
         "CANT_PROVE_ITEMS": cant_prove,
     }
 

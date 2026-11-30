@@ -127,10 +127,13 @@ mark.hl.focused{outline:2px solid #fff;filter:brightness(1.2)}
 .callout-k{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-right:5px}
 .no-callouts{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
 
-/* What this can't prove */
-.cant-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:760px){.cant-list{grid-template-columns:1fr}}
-.cant-item{border:1px solid #f43f5e33;border-left:3px solid var(--red);border-radius:12px;background:#0d0d11;padding:12px 14px;font-size:13.5px;line-height:1.5}
+/* Section 4: Evidence two columns (greyscale) */
+.ev-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.ev-split{grid-template-columns:1fr}}
+.ev-col{border:1px solid var(--line);border-radius:12px;background:#0d0d11;padding:14px 16px}
+.ev-col h3{margin:0 0 10px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
+.ev-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ev-item,.cant-item{border:1px solid var(--line);border-left:3px solid #52525b;border-radius:10px;background:#111116;padding:10px 12px;font-size:13px;line-height:1.45}
 .cant-item strong{color:var(--text)}
 
 /* Optional Email Triage 5-Step Assistant */
@@ -167,6 +170,29 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   <section class="verdict-banner verdict-amber" id="section-verdict" aria-label="Verdict"><div class="verdict-row"><span class="verdict-label">UNVERIFIED - analyst to decide</span></div><p class="verdict-reason">No analyst verdict supplied in input; review evidence below before deciding.</p></section>
   <section class="action-bar" id="section-action" aria-label="Action"><div class="action-left"><span class="action-tag">Action</span><div class="action-pills"><span class="action-pill">Close</span><span class="action-pill active">Monitor</span><span class="action-pill">Escalate</span></div></div><div class="action-now"><span class="action-tag">Do this now</span> Review the Evidence and Next Pivots below to confirm whether this activity was expected.</div></section>
   <section class="summary-4w" id="section-summary" aria-label="Summary"><div class="sum-cell"><span class="sum-k">Who</span><span class="sum-v">admin, j.okafor, m.chen</span></div><div class="sum-cell"><span class="sum-k">What</span><span class="sum-v">Accepted publickey; Invalid user</span></div><div class="sum-cell"><span class="sum-k">Where</span><span class="sum-v">app01 from 10.20.4.12, 198.51.100.44</span></div><div class="sum-cell"><span class="sum-k">When</span><span class="sum-v">Oct 21 14:10:02 → Oct 21 14:35:00</span></div></section>
+  <section class="card" id="section-evidence" aria-label="Evidence">
+    <h2>Evidence · Proves vs Does NOT prove</h2>
+    <div class="ev-split">
+      <div class="ev-col">
+        <h3>Proves</h3>
+        <ul class="ev-list"><li class="ev-item"><code>L1 · host=app01</code> — <span class="badge badge-confirmed">CONFIRMED</span> The syslog record names &#x27;app01&#x27; as the reporting host.</li>
+<li class="ev-item"><code>L1 · sshd_result=Accepted publickey</code> — <span class="badge badge-confirmed">CONFIRMED</span> sshd on app01 accepted publickey authentication.</li>
+<li class="ev-item"><code>L1 · user=m.chen</code> — <span class="badge badge-confirmed">CONFIRMED</span> The target account authenticated was &#x27;m.chen&#x27;.</li>
+<li class="ev-item"><code>L1 · from=10.20.4.12</code> — <span class="badge badge-confirmed">CONFIRMED</span> The TCP connection arrived from source IP 10.20.4.12 (port 51204).</li>
+<li class="ev-item"><code>L3 · sshd_result=Invalid user</code> — <span class="badge badge-confirmed">CONFIRMED</span> sshd recorded a login attempt for a non-existent username &#x27;admin&#x27;.</li>
+<li class="ev-item"><code>L3 · from=198.51.100.44</code> — <span class="badge badge-confirmed">CONFIRMED</span> The connection came from IP 198.51.100.44.</li>
+<li class="ev-item"><code>L4 · sshd_result=Failed password</code> — <span class="badge badge-confirmed">CONFIRMED</span> sshd rejected authentication (Failed password).</li>
+<li class="ev-item"><code>L4 · user=admin</code> — <span class="badge badge-confirmed">CONFIRMED</span> Authentication was attempted for account name &#x27;admin&#x27; (not a valid local user on this host).</li></ul>
+      </div>
+      <div class="ev-col">
+        <h3>Does NOT prove (What this can't prove)</h3>
+        <ul class="ev-list"><li class="cant-item"><strong>Who was physically at the keyboard:</strong> <span class="badge badge-unknown">UNKNOWN</span> A username or valid credential in a log proves which account was used, not which human operated it.</li>
+<li class="cant-item"><strong>How credentials were obtained:</strong> <span class="badge badge-unknown">UNKNOWN</span> These log lines cannot show whether a password, key, or token was entered normally, reused, phished, or stolen.</li>
+<li class="cant-item"><strong>Intent or business authorization:</strong> <span class="badge badge-unverified">UNVERIFIED</span> Failed logins, NTLM use, or elevated commands can be caused by mistyped passwords, legacy scripts, or approved admin work as well as unauthorized activity.</li>
+<li class="cant-item"><strong>What happened before or after these lines:</strong> <span class="badge badge-unknown">UNKNOWN</span> This file only reflects what this sensor saw during these lines; it cannot show files accessed, commands run inside a session, or activity on other hosts.</li></ul>
+      </div>
+    </div>
+  </section>
   <div class="eyebrow">Evidence · Annotated View · Linux auth.log / syslog + Plain-text log</div>
   <h1>sample-auth.log</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-auth.log (8 lines). Click any highlighted field or callout to cross-highlight.</p>
@@ -247,14 +273,6 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   </div>
 
   
-
-  <div class="card">
-    <h2>What this can't prove</h2>
-    <ul class="cant-list"><li class="cant-item"><strong>Who was physically at the keyboard:</strong> <span class="badge badge-unknown">UNKNOWN</span> A username or valid credential in a log proves which account was used, not which human operated it.</li>
-<li class="cant-item"><strong>How credentials were obtained:</strong> <span class="badge badge-unknown">UNKNOWN</span> These log lines cannot show whether a password, key, or token was entered normally, reused, phished, or stolen.</li>
-<li class="cant-item"><strong>Intent or business authorization:</strong> <span class="badge badge-unverified">UNVERIFIED</span> Failed logins, NTLM use, or elevated commands can be caused by mistyped passwords, legacy scripts, or approved admin work as well as unauthorized activity.</li>
-<li class="cant-item"><strong>What happened before or after these lines:</strong> <span class="badge badge-unknown">UNKNOWN</span> This file only reflects what this sensor saw during these lines; it cannot show files accessed, commands run inside a session, or activity on other hosts.</li></ul>
-  </div>
 
   <p class="footer-note">Generated read-only from the input log. No containment actions are prescribed; verify all inferred and unverified items against corroborating logs.</p>
 </main>

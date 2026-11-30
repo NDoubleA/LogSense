@@ -292,6 +292,25 @@ def test_summary_4w_above_fold(tmp: str) -> None:
     print("PASS: Section 3 Summary 4W renders above the fold in order and escapes values")
 
 
+def test_evidence_two_columns(tmp: str) -> None:
+    # Check fill.py (default mode)
+    out_def = os.path.join(tmp, "ev-def.html")
+    run_cmd([FILL_PY, os.path.join(HERE, "example.json"), out_def])
+    txt_def = open(out_def, encoding="utf-8").read()
+    assert 'id="section-evidence"' in txt_def
+    assert txt_def.index('id="section-summary"') < txt_def.index('id="section-evidence"')
+    assert "<h3>Proves</h3>" in txt_def and "<h3>Does NOT prove</h3>" in txt_def
+
+    # Check annotate.py (annotated mode)
+    out_ann = os.path.join(tmp, "ev-ann.html")
+    run_cmd([ANNOTATE_PY, os.path.join(HERE, "examples", "sample-auth.log"), out_ann])
+    txt_ann = open(out_ann, encoding="utf-8").read()
+    assert 'id="section-evidence"' in txt_ann
+    assert txt_ann.index('id="section-summary"') < txt_ann.index('id="section-evidence"')
+    assert "<h3>Proves</h3>" in txt_ann and "Does NOT prove" in txt_ann
+    print("PASS: Section 4 Evidence two-column Proves | Does NOT prove renders after Summary")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -302,6 +321,7 @@ def main() -> None:
         test_verdict_defaults_unverified(tmp)
         test_action_section(tmp)
         test_summary_4w_above_fold(tmp)
+        test_evidence_two_columns(tmp)
     print("ALL TESTS PASSED")
 
 
