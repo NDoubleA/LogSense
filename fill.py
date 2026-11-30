@@ -70,10 +70,11 @@ vals.setdefault("DECISION_TREE_JSON", {})
 vals.setdefault("ATTACK_JSON", [])
 vals.setdefault("DETECTION_JSON", {})
 
-from annotate import derive_summary_from_values, render_action_bar, render_summary_4w, render_verdict_banner
+from annotate import derive_summary_from_values, render_action_bar, render_context_baseline, render_summary_4w, render_verdict_banner
 vals["VERDICT_BANNER"] = render_verdict_banner(vals.get("VERDICT_JSON"))
 vals["ACTION_BAR"] = render_action_bar(vals.get("ACTION_JSON"))
 vals["SUMMARY_BAR"] = render_summary_4w(vals.get("SUMMARY_JSON") or derive_summary_from_values(vals))
+vals["CONTEXT_BASELINE"] = render_context_baseline(vals.get("BASELINE_JSON"))
 
 vals = replace_badges(vals)
 

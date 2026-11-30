@@ -34,6 +34,9 @@ main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
 .sum-cell{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .sum-k{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .sum-v{font:500 13px 'JetBrains Mono',monospace;color:var(--text);word-break:break-word}
+/* Section 5: Context baseline (greyscale) */
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.ctx-grid{grid-template-columns:1fr}}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
 h1{font-weight:800;font-size:2.6rem;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.15}
 .lede{color:var(--dim);font-size:1.05rem;max-width:760px;margin:0}
@@ -177,6 +180,7 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 <div class="side pro"><h3>Proves</h3>{{PROVES}}</div>
 <div class="side con"><h3>Does NOT prove</h3>{{NOT_PROVES}}</div>
 </div></section>
+{{CONTEXT_BASELINE}}
 <div class="eyebrow">Evidence · {{SOURCE}} · {{EVENT_ID}}</div>
 <h1>{{TITLE}}</h1>
 <p class="lede">{{TLDR}}</p>

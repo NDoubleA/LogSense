@@ -264,6 +264,27 @@ def render_summary_4w(summary_data: Optional[Dict] = None) -> str:
     return f'<section class="summary-4w" id="section-summary" aria-label="Summary">{inner}</section>'
 
 
+def render_context_baseline(baseline_data: Optional[Dict] = None) -> str:
+    """Render Section 5: Context (Is this normal for this user/host? Baseline & Last-seen).
+    Greyscale, server-side escaped, explicit UNKNOWN placeholder if no data provided.
+    """
+    b = baseline_data if isinstance(baseline_data, dict) else {}
+    normal_txt = str(b.get("normal_for_entity") or "").strip() or "No baseline data provided [UNKNOWN]"
+    baseline_txt = str(b.get("baseline") or "").strip() or "No historical baseline supplied [UNKNOWN]"
+    last_seen_txt = str(b.get("last_seen") or "").strip() or "Not recorded in this log [UNKNOWN]"
+
+    return (
+        '<section class="card" id="section-context" aria-label="Context">'
+        '<h2>Context · Is this normal for this user/host?</h2>'
+        '<div class="ctx-grid">'
+        f'<div class="sum-cell"><span class="sum-k">Normal for user / host?</span><span class="sum-v">{render_badges(normal_txt)}</span></div>'
+        f'<div class="sum-cell"><span class="sum-k">Baseline</span><span class="sum-v">{render_badges(baseline_txt)}</span></div>'
+        f'<div class="sum-cell"><span class="sum-k">Last-seen</span><span class="sum-v">{render_badges(last_seen_txt)}</span></div>'
+        '</div>'
+        '</section>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1462,10 +1483,11 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         parsed_lines = [parse_line(i + 1, raw) for i, raw in enumerate(lines_raw)]
         correlate_lines(parsed_lines)
 
-    # Read explicit VERDICT_JSON / ACTION_JSON / SUMMARY_JSON only if input is a values.json dict
+    # Read explicit VERDICT_JSON / ACTION_JSON / SUMMARY_JSON / BASELINE_JSON only if input is a values.json dict
     explicit_verdict = None
     explicit_action = None
     explicit_summary = None
+    explicit_baseline = None
     if log_path.lower().endswith(".json"):
         try:
             raw_json = json.loads(open(log_path, "r", encoding="utf-8", errors="replace").read())
@@ -1476,6 +1498,8 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
                     explicit_action = raw_json["ACTION_JSON"]
                 if isinstance(raw_json.get("SUMMARY_JSON"), dict):
                     explicit_summary = raw_json["SUMMARY_JSON"]
+                if isinstance(raw_json.get("BASELINE_JSON"), dict):
+                    explicit_baseline = raw_json["BASELINE_JSON"]
         except Exception:
             pass
     verdict_banner = render_verdict_banner(explicit_verdict, suggested=suggested_verdict)
@@ -1486,6 +1510,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
     )
     action_bar = render_action_bar(explicit_action, default_do_now=default_do_now)
     summary_4w = render_summary_4w(explicit_summary or derive_summary_from_lines(parsed_lines, email_meta))
+    context_baseline = render_context_baseline(explicit_baseline)
 
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
@@ -1518,6 +1543,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         "VERDICT_BANNER": verdict_banner,
         "ACTION_BAR": action_bar,
         "SUMMARY_BAR": summary_4w,
+        "CONTEXT_BASELINE": context_baseline,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(

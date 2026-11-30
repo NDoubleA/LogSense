@@ -311,6 +311,33 @@ def test_evidence_two_columns(tmp: str) -> None:
     print("PASS: Section 4 Evidence two-column Proves | Does NOT prove renders after Summary")
 
 
+def test_context_baseline_placeholder(tmp: str) -> None:
+    import json
+    ex_json = os.path.join(HERE, "example.json")
+    out_def = os.path.join(tmp, "ctx-def.html")
+    run_cmd([FILL_PY, ex_json, out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert 'id="section-context"' in txt
+    assert txt.index('id="section-evidence"') < txt.index('id="section-context"')
+    assert "No baseline data provided" in txt and "UNKNOWN" in txt
+
+    data = json.load(open(ex_json, encoding="utf-8"))
+    data["BASELINE_JSON"] = {
+        "normal_for_entity": "Unusual — first NTLM logon from this subnet",
+        "baseline": "Typically Kerberos from 10.20.4.0/24 <script>x</script>",
+        "last_seen": "2026-10-20T09:15:00Z",
+    }
+    b_json = os.path.join(tmp, "ctx-val.json")
+    json.dump(data, open(b_json, "w", encoding="utf-8"))
+    out_val = os.path.join(tmp, "ctx-val.html")
+    run_cmd([FILL_PY, b_json, out_val])
+    txt_val = open(out_val, encoding="utf-8").read()
+    assert "2026-10-20T09:15:00Z" in txt_val
+    assert "&lt;script&gt;x&lt;/script&gt;" in txt_val
+    assert "<script>x</script>" not in txt_val
+    print("PASS: Section 5 Context baseline shows UNKNOWN placeholder by default and escapes explicit data")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -322,6 +349,7 @@ def main() -> None:
         test_action_section(tmp)
         test_summary_4w_above_fold(tmp)
         test_evidence_two_columns(tmp)
+        test_context_baseline_placeholder(tmp)
     print("ALL TESTS PASSED")
 
 

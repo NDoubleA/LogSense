@@ -49,6 +49,9 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 .sum-cell{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .sum-k{font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .sum-v{font:500 13px var(--mono);color:var(--text);word-break:break-word}
+/* Section 5: Context baseline (greyscale) */
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.ctx-grid{grid-template-columns:1fr}}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -193,6 +196,7 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
       </div>
     </div>
   </section>
+  <section class="card" id="section-context" aria-label="Context"><h2>Context · Is this normal for this user/host?</h2><div class="ctx-grid"><div class="sum-cell"><span class="sum-k">Normal for user / host?</span><span class="sum-v">No baseline data provided <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Baseline</span><span class="sum-v">No historical baseline supplied <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Last-seen</span><span class="sum-v">Not recorded in this log <span class="badge badge-unknown">UNKNOWN</span></span></div></div></section>
   <div class="eyebrow">Evidence · Annotated View · Linux auth.log / syslog + Plain-text log</div>
   <h1>sample-auth.log</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-auth.log (8 lines). Click any highlighted field or callout to cross-highlight.</p>
