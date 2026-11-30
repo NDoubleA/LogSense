@@ -4,10 +4,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <style>
-:root{--bg:#09090b;--card:#111114;--card2:#16161a;--line:#24242a;--text:#e8e8ec;--dim:#8b8b96;--gold:#e6b84f;--red:#f43f5e;--redbg:#f43f5e12;--blue:#38bdf8;--bluebg:#38bdf812;--green:#4ade80;--greenbg:#4ade8012;--r:18px}
+:root{--bg:#09090b;--card:#111114;--card2:#16161a;--line:#26262c;--text:#e8e8ec;--dim:#8e8e98;--gold:#d4d4dc;--red:#a1a1aa;--redbg:#ffffff0a;--blue:#a1a1aa;--bluebg:#ffffff0a;--green:#a1a1aa;--greenbg:#ffffff0a;--r:14px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);background-image:radial-gradient(900px 500px at 15% -10%,#e6b84f14,transparent),radial-gradient(800px 500px at 110% 10%,#38bdf80f,transparent);color:var(--text);font:15.5px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:960px;margin:0 auto;padding:48px 22px 96px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
+/* Section 1: Verdict Banner (colour ONLY here) */
+.verdict-banner{border-radius:12px;padding:12px 16px;margin:0 0 14px;border:1px solid var(--line);background:#141418}
+.verdict-banner.verdict-green{border-color:#22c55e80;border-left:5px solid #22c55e;background:#22c55e14}
+.verdict-banner.verdict-green .verdict-label{color:#4ade80}
+.verdict-banner.verdict-amber{border-color:#f59e0b80;border-left:5px solid #f59e0b;background:#f59e0b14}
+.verdict-banner.verdict-amber .verdict-label{color:#fbbf24}
+.verdict-banner.verdict-red{border-color:#ef444480;border-left:5px solid #ef4444;background:#ef444414}
+.verdict-banner.verdict-red .verdict-label{color:#f87171}
+.verdict-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.verdict-label{font:800 15px/1.2 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.verdict-conf,.verdict-suggested{font:600 11.5px 'JetBrains Mono',monospace;padding:2px 8px;border-radius:999px;border:1px solid #ffffff22;background:#00000040;color:var(--text)}
+.verdict-reason{margin:5px 0 0;font-size:13.5px;color:var(--text)}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
 h1{font-weight:800;font-size:2.6rem;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.15}
 .lede{color:var(--dim);font-size:1.05rem;max-width:760px;margin:0}
@@ -143,6 +155,7 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 .det-meta dd{margin:0;color:#e8e8ec;line-height:1.5}
 .det-pseudo{font:12.5px/1.6 'JetBrains Mono',monospace;background:#050507;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;color:#d4d4d8;margin:12px 0;white-space:pre}
 </style></head><body><main>
+<section class="verdict-banner verdict-amber" id="section-verdict" aria-label="Verdict"><div class="verdict-row"><span class="verdict-label">UNVERIFIED - analyst to decide</span></div><p class="verdict-reason">No analyst verdict supplied in input; review evidence below before deciding.</p></section>
 <div class="eyebrow">Evidence · Windows Security · 4624 type 3</div>
 <h1>4624 · Network logon over NTLM</h1>
 <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> File server FS01 says: <b>the domain account CORP\j.okafor logged on to me over the network</b> from 10.20.4.37 (calling itself WS-0147), using NTLM rather than Kerberos, at 14:32:07 UTC. <span class="badge badge-unknown">UNKNOWN</span> Who was behind it, how the password got there and what happened next all need other logs.</p>

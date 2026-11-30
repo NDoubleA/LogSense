@@ -99,6 +99,58 @@ def esc(text: str) -> str:
     return html.escape(str(text), quote=True)
 
 
+def render_verdict_banner(
+    verdict_data: Optional[Dict] = None,
+    suggested: Optional[str] = None,
+) -> str:
+    """Render Section 1: Verdict Banner (server-side escaped, no innerHTML).
+    Never invents a verdict: defaults to 'UNVERIFIED - analyst to decide' (amber).
+    Colour is applied ONLY to this banner (green / amber / red).
+    """
+    v_obj = verdict_data if isinstance(verdict_data, dict) else {}
+    raw_verdict = str(v_obj.get("verdict") or "").strip()
+    confidence = str(v_obj.get("confidence") or "").strip()
+    reason = str(v_obj.get("reason") or "").strip()
+
+    if not raw_verdict:
+        verdict_text = "UNVERIFIED - analyst to decide"
+        tone = "verdict-amber"
+        conf_html = ""
+        reason_text = reason or "No analyst verdict supplied in input; review evidence below before deciding."
+    else:
+        verdict_text = raw_verdict
+        low = raw_verdict.lower()
+        if "false positive" in low or "benign" in low:
+            tone = "verdict-green"
+        elif "true positive" in low or "malicious" in low:
+            tone = "verdict-red"
+        else:
+            tone = "verdict-amber"
+        conf_html = (
+            f'<span class="verdict-conf">Confidence: {esc(confidence)}</span>'
+            if confidence
+            else ""
+        )
+        reason_text = reason or "Analyst-supplied verdict."
+
+    suggested_html = (
+        f'<span class="verdict-suggested">Suggested: {esc(suggested)} (tool)</span>'
+        if suggested
+        else ""
+    )
+
+    return (
+        f'<section class="verdict-banner {tone}" id="section-verdict" aria-label="Verdict">'
+        f'<div class="verdict-row">'
+        f'<span class="verdict-label">{esc(verdict_text)}</span>'
+        f'{conf_html}'
+        f'{suggested_html}'
+        f'</div>'
+        f'<p class="verdict-reason">{esc(reason_text)}</p>'
+        f'</section>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1263,11 +1315,25 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         sys.exit(f"No log lines found in {log_path}")
 
     email_meta = None
+    suggested_verdict = None
     if is_email_document(lines_raw):
         parsed_lines, email_meta = parse_email_document(lines_raw, ParsedLine, add_highlight)
+        from email_parser import compute_verdict
+        suggested_verdict = compute_verdict(email_meta)["verdict"]
     else:
         parsed_lines = [parse_line(i + 1, raw) for i, raw in enumerate(lines_raw)]
         correlate_lines(parsed_lines)
+
+    # Read explicit VERDICT_JSON only if input is a values.json dict (never invent one)
+    explicit_verdict = None
+    if log_path.lower().endswith(".json"):
+        try:
+            raw_json = json.loads(open(log_path, "r", encoding="utf-8", errors="replace").read())
+            if isinstance(raw_json, dict) and isinstance(raw_json.get("VERDICT_JSON"), dict):
+                explicit_verdict = raw_json["VERDICT_JSON"]
+        except Exception:
+            pass
+    verdict_banner = render_verdict_banner(explicit_verdict, suggested=suggested_verdict)
 
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
@@ -1296,6 +1362,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
     tpl = open(os.path.join(here, "template_annotated.html"), "r", encoding="utf-8").read()
 
     replacements = {
+        "VERDICT_BANNER": verdict_banner,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(

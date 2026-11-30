@@ -6,25 +6,35 @@
 <title>sample-auth.log · Annotated View</title>
 <style>
 :root{
-  --bg:#09090b;--card:#111114;--card2:#16161a;--line:#24242a;
-  --text:#e8e8ec;--dim:#9494a0;--gold:#e6b84f;
-  --green:#4ade80;--greenbg:#4ade801c;--greenbd:#4ade8055;
-  --amber:#fbbf24;--amberbg:#f59e0b1f;--amberbd:#f59e0b55;
-  --red:#f43f5e;--redbg:#f43f5e20;--redbd:#f43f5e60;
-  --blue:#38bdf8;--bluebg:#38bdf81a;--bluebd:#38bdf855;
-  --gray:#a1a1aa;--graybg:#8b8b961f;--graybd:#8b8b9655;
-  --r:18px;
+  --bg:#09090b;--card:#111114;--card2:#16161a;--line:#26262c;
+  --text:#e8e8ec;--dim:#8e8e98;--gold:#d4d4dc;
+  --green:#a1a1aa;--greenbg:#ffffff0c;--greenbd:#ffffff26;
+  --amber:#a1a1aa;--amberbg:#ffffff0c;--amberbd:#ffffff26;
+  --red:#d4d4dc;--redbg:#ffffff12;--redbd:#ffffff33;
+  --blue:#a1a1aa;--bluebg:#ffffff0c;--bluebd:#ffffff26;
+  --gray:#a1a1aa;--graybg:#ffffff0a;--graybd:#ffffff20;
+  --r:14px;
   --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 body{
   margin:0;background:var(--bg);
-  background-image:radial-gradient(900px 500px at 15% -10%,#e6b84f14,transparent),
-                   radial-gradient(800px 500px at 110% 10%,#38bdf80f,transparent);
-  color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
+  color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
 }
-main{max-width:1280px;margin:0 auto;padding:40px 22px 88px}
+main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+/* Section 1: Verdict Banner (colour ONLY here) */
+.verdict-banner{border-radius:12px;padding:12px 16px;margin:0 0 14px;border:1px solid var(--line);background:#141418}
+.verdict-banner.verdict-green{border-color:#22c55e80;border-left:5px solid #22c55e;background:#22c55e14}
+.verdict-banner.verdict-green .verdict-label{color:#4ade80}
+.verdict-banner.verdict-amber{border-color:#f59e0b80;border-left:5px solid #f59e0b;background:#f59e0b14}
+.verdict-banner.verdict-amber .verdict-label{color:#fbbf24}
+.verdict-banner.verdict-red{border-color:#ef444480;border-left:5px solid #ef4444;background:#ef444414}
+.verdict-banner.verdict-red .verdict-label{color:#f87171}
+.verdict-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.verdict-label{font:800 15px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.verdict-conf,.verdict-suggested{font:600 11.5px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid #ffffff22;background:#00000040;color:var(--text)}
+.verdict-reason{margin:5px 0 0;font-size:13.5px;color:var(--text)}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -108,11 +118,39 @@ mark.hl.focused{outline:2px solid #fff;filter:brightness(1.2)}
 @media(max-width:760px){.cant-list{grid-template-columns:1fr}}
 .cant-item{border:1px solid #f43f5e33;border-left:3px solid var(--red);border-radius:12px;background:#0d0d11;padding:12px 14px;font-size:13.5px;line-height:1.5}
 .cant-item strong{color:var(--text)}
+
+/* Optional Email Triage 5-Step Assistant */
+.triage-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:860px){.triage-grid{grid-template-columns:1fr}}
+.triage-step{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px;font-size:13.5px}
+.triage-step h3{margin:0 0 6px;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.triage-step ul{margin:6px 0 0;padding-left:18px}.triage-step li{margin:4px 0}
+.safe-rule{border:1px solid var(--amberbd);background:var(--amberbg);color:#fde68a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.md-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 8px}
+.copy-btn{font:600 12px var(--mono);color:var(--gold);background:#17171f;border:1px solid #e6b84f55;border-radius:999px;padding:6px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.copy-btn:hover{background:#e6b84f22}
+.lookup-link{font:600 11px var(--mono);color:var(--blue);background:var(--bluebg);border:1px solid var(--bluebd);border-radius:999px;padding:2px 9px;text-decoration:none;display:inline-flex;align-items:center}
+.lookup-link:hover{filter:brightness(1.2)}
+.verdict-banner{border-radius:14px;padding:14px 16px;margin-bottom:14px;border:1px solid var(--line);background:#0c0c10}
+.verdict-banner.v-suspicious{border-left:4px solid var(--amber);background:linear-gradient(90deg,#f59e0b14,#0c0c10 35%)}
+.verdict-banner.v-malicious{border-left:4px solid var(--red);background:linear-gradient(90deg,#f43f5e16,#0c0c10 35%)}
+.verdict-banner.v-benign{border-left:4px solid var(--green);background:linear-gradient(90deg,#4ade8012,#0c0c10 35%)}
+.verdict-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.verdict-title{font:800 14px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.align-table,.ioc-table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}
+.align-table th,.ioc-table th{text-align:left;padding:6px 8px;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);border-bottom:1px solid var(--line)}
+.align-table td,.ioc-table td{padding:7px 8px;border-bottom:1px solid #1b1b22;vertical-align:middle}
+.ioc-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.next-steps{border:1px solid var(--bluebd);border-left:4px solid var(--blue);border-radius:12px;background:#0b0e14;padding:12px 14px;margin:12px 0;font-size:13.5px}
+.next-steps h3{margin:0 0 6px;font:700 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.next-steps ul{margin:4px 0 0;padding-left:18px}.next-steps li{margin:4px 0}
+pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;white-space:pre-wrap;color:#d4d4dc;margin:0}
 .footer-note{margin-top:24px;font-size:12.5px;color:var(--dim);text-align:center}
 </style>
 </head>
 <body>
 <main>
+  <section class="verdict-banner verdict-amber" id="section-verdict" aria-label="Verdict"><div class="verdict-row"><span class="verdict-label">UNVERIFIED - analyst to decide</span></div><p class="verdict-reason">No analyst verdict supplied in input; review evidence below before deciding.</p></section>
   <div class="eyebrow">Evidence · Annotated View · Linux auth.log / syslog + Plain-text log</div>
   <h1>sample-auth.log</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-auth.log (8 lines). Click any highlighted field or callout to cross-highlight.</p>
@@ -121,7 +159,7 @@ mark.hl.focused{outline:2px solid #fff;filter:brightness(1.2)}
     <span class="chip chip-normal">Normal: 3</span>
     <span class="chip chip-suspicious">Suspicious: 5</span>
     <span class="chip">Mode: Read-only annotated view</span>
-    <span class="chip" style="color:#9494a0;border-color:#3a3a44">Example data: synthetic log</span>
+    <span class="chip" style="color:#9494a0;border-color:#3a3a44">Example data: synthetic / redacted</span>
   </div>
 
   <div class="card">
@@ -192,6 +230,8 @@ mark.hl.focused{outline:2px solid #fff;filter:brightness(1.2)}
 <div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L8</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Unstructured log line</span></div><pre class="raw-line">Oct 21 14:35:00 app01 pam_unix(sshd:session): session closed for user m.chen</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 8: No structured fields matched; raw text preserved for analyst review.</div></div></div></div>
   </div>
 
+  
+
   <div class="card">
     <h2>What this can't prove</h2>
     <ul class="cant-list"><li class="cant-item"><strong>Who was physically at the keyboard:</strong> <span class="badge badge-unknown">UNKNOWN</span> A username or valid credential in a log proves which account was used, not which human operated it.</li>
@@ -221,6 +261,14 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-hl]');
   if(t){focusToken(t.getAttribute('data-hl'));}
 });
+function copyTextById(id, btn){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const txt=el.innerText||el.textContent||'';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>{const orig=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=orig,1500);});
+  }
+}
 </script>
 </body>
 </html>

@@ -6,25 +6,35 @@
 <title>{{TITLE}} · Annotated View</title>
 <style>
 :root{
-  --bg:#09090b;--card:#111114;--card2:#16161a;--line:#24242a;
-  --text:#e8e8ec;--dim:#9494a0;--gold:#e6b84f;
-  --green:#4ade80;--greenbg:#4ade801c;--greenbd:#4ade8055;
-  --amber:#fbbf24;--amberbg:#f59e0b1f;--amberbd:#f59e0b55;
-  --red:#f43f5e;--redbg:#f43f5e20;--redbd:#f43f5e60;
-  --blue:#38bdf8;--bluebg:#38bdf81a;--bluebd:#38bdf855;
-  --gray:#a1a1aa;--graybg:#8b8b961f;--graybd:#8b8b9655;
-  --r:18px;
+  --bg:#09090b;--card:#111114;--card2:#16161a;--line:#26262c;
+  --text:#e8e8ec;--dim:#8e8e98;--gold:#d4d4dc;
+  --green:#a1a1aa;--greenbg:#ffffff0c;--greenbd:#ffffff26;
+  --amber:#a1a1aa;--amberbg:#ffffff0c;--amberbd:#ffffff26;
+  --red:#d4d4dc;--redbg:#ffffff12;--redbd:#ffffff33;
+  --blue:#a1a1aa;--bluebg:#ffffff0c;--bluebd:#ffffff26;
+  --gray:#a1a1aa;--graybg:#ffffff0a;--graybd:#ffffff20;
+  --r:14px;
   --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 body{
   margin:0;background:var(--bg);
-  background-image:radial-gradient(900px 500px at 15% -10%,#e6b84f14,transparent),
-                   radial-gradient(800px 500px at 110% 10%,#38bdf80f,transparent);
-  color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
+  color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
 }
-main{max-width:1280px;margin:0 auto;padding:40px 22px 88px}
+main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+/* Section 1: Verdict Banner (colour ONLY here) */
+.verdict-banner{border-radius:12px;padding:12px 16px;margin:0 0 14px;border:1px solid var(--line);background:#141418}
+.verdict-banner.verdict-green{border-color:#22c55e80;border-left:5px solid #22c55e;background:#22c55e14}
+.verdict-banner.verdict-green .verdict-label{color:#4ade80}
+.verdict-banner.verdict-amber{border-color:#f59e0b80;border-left:5px solid #f59e0b;background:#f59e0b14}
+.verdict-banner.verdict-amber .verdict-label{color:#fbbf24}
+.verdict-banner.verdict-red{border-color:#ef444480;border-left:5px solid #ef4444;background:#ef444414}
+.verdict-banner.verdict-red .verdict-label{color:#f87171}
+.verdict-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.verdict-label{font:800 15px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.verdict-conf,.verdict-suggested{font:600 11.5px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid #ffffff22;background:#00000040;color:var(--text)}
+.verdict-reason{margin:5px 0 0;font-size:13.5px;color:var(--text)}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -140,6 +150,7 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
 </head>
 <body>
 <main>
+  {{VERDICT_BANNER}}
   <div class="eyebrow">Evidence · Annotated View · {{LOG_FORMAT}}</div>
   <h1>{{TITLE}}</h1>
   <p class="lede">{{SUBTITLE}}</p>

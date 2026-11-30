@@ -183,8 +183,9 @@ def test_phishing_email_eml(tmp: str) -> None:
     assert "163[.]44[.]185[.]72" in text
     assert "https://urlscan.io/" in text and "https://www.virustotal.com/" in text
     assert "Copy all IOCs" in text
-    # 3. Verdict + MITRE + cited evidence lines
-    assert "Verdict: SUSPICIOUS" in text
+    # 3. Verdict banner stays UNVERIFIED + tool suggestion + MITRE + cited evidence lines
+    assert "UNVERIFIED - analyst to decide" in text
+    assert "Suggested: SUSPICIOUS (tool)" in text
     assert "T1566.002" in text
     assert "Cited evidence lines:" in text
     # Nice-to-haves
@@ -201,6 +202,45 @@ def test_phishing_email_eml(tmp: str) -> None:
     print("PASS: Phishing email (.eml) alignment, IOCs, verdict, lookalikes & advisory next steps")
 
 
+def test_verdict_defaults_unverified(tmp: str) -> None:
+    import json
+    # 1. Missing VERDICT_JSON -> defaults to UNVERIFIED - analyst to decide (amber)
+    ex_json = os.path.join(HERE, "example.json")
+    out_default = os.path.join(tmp, "v-default.html")
+    run_cmd([FILL_PY, ex_json, out_default])
+    txt_def = open(out_default, encoding="utf-8").read()
+    assert 'id="section-verdict"' in txt_def
+    assert "verdict-amber" in txt_def
+    assert "UNVERIFIED - analyst to decide" in txt_def
+
+    # 2. Explicit True Positive with XSS payload in reason -> red + escaped
+    data = json.load(open(ex_json, encoding="utf-8"))
+    data["VERDICT_JSON"] = {
+        "verdict": "True Positive",
+        "confidence": "high",
+        "reason": "Confirmed <script>alert(1)</script> lateral movement",
+    }
+    tp_json = os.path.join(tmp, "tp.json")
+    json.dump(data, open(tp_json, "w", encoding="utf-8"))
+    out_tp = os.path.join(tmp, "v-tp.html")
+    run_cmd([FILL_PY, tp_json, out_tp])
+    txt_tp = open(out_tp, encoding="utf-8").read()
+    assert "verdict-red" in txt_tp
+    assert "True Positive" in txt_tp
+    assert "Confidence: high" in txt_tp
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in txt_tp
+    assert "<script>alert(1)</script>" not in txt_tp
+
+    # 3. Explicit Benign True Positive -> green
+    data["VERDICT_JSON"] = {"verdict": "Benign True Positive", "confidence": "med", "reason": "Scheduled backup"}
+    btp_json = os.path.join(tmp, "btp.json")
+    json.dump(data, open(btp_json, "w", encoding="utf-8"))
+    out_btp = os.path.join(tmp, "v-btp.html")
+    run_cmd([FILL_PY, btp_json, out_btp])
+    assert "verdict-green" in open(out_btp, encoding="utf-8").read()
+    print("PASS: Section 1 Verdict Banner defaults UNVERIFIED and renders explicit verdicts safely")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -208,6 +248,7 @@ def main() -> None:
         test_windows_example_json(tmp)
         test_cloudtrail_entra_firewall(tmp)
         test_phishing_email_eml(tmp)
+        test_verdict_defaults_unverified(tmp)
     print("ALL TESTS PASSED")
 
 

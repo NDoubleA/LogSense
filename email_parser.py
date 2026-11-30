@@ -999,14 +999,14 @@ def build_email_triage_card(meta: Dict, lines: List, render_badges) -> str:
 
     return f"""
   <div class="card">
-    <h2>Phishing Triage Assistant · Alignment, IOCs &amp; Verdict</h2>
+    <h2>Phishing Triage Assistant · Alignment, IOCs &amp; Tool Suggestion</h2>
     <div class="safe-rule"><strong>Rule:</strong> Only uses data inside this <code>.eml</code>. Never fetches URLs live. All IOCs are defanged; lookup buttons open URLScan / VirusTotal manually only when you click them.</div>
 
-    <div class="verdict-banner {v['v_class']}">
+    <div class="triage-step" style="margin-bottom:14px">
       <div class="verdict-top">
         <span class="badge badge-inferred">INFERRED</span>
-        <span class="verdict-title">Verdict: {esc(v['verdict'])}</span>
-        <span class="chip chip-gold">MITRE: {esc(v['mitre_id'])} · {esc(v['mitre_name'])}</span>
+        <span class="verdict-title">Suggested: {esc(v['verdict'])} (tool)</span>
+        <span class="chip">MITRE: {esc(v['mitre_id'])} · {esc(v['mitre_name'])}</span>
       </div>
       <div style="font-size:13.5px;margin-bottom:6px"><strong>Escalation:</strong> {esc(v['escalation'])}</div>
       <div style="font-size:13px;color:#d4d4dc;margin-bottom:6px">{render_badges(v['rationale'])}</div>
