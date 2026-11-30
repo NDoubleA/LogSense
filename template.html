@@ -203,6 +203,7 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 {{SEVERITY_IMPACT}}
 {{NEXT_PIVOTS}}
 {{RAW_LOG_COLLAPSED}}
+{{ATTACK_COLLAPSED}}
 <div class="eyebrow">Evidence · {{SOURCE}} · {{EVENT_ID}}</div>
 <h1>{{TITLE}}</h1>
 <p class="lede">{{TLDR}}</p>
@@ -250,11 +251,6 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 <div class="card" id="tree-card"><h2>Triage decision tree · follow the paths</h2>
 <p class="dim" style="margin:0 0 16px;font-size:13.5px">Step through the yes/no questions below by checking each named source. Branches collapse and expand to guide triage.</p>
 <div id="tree-root"></div>
-</div>
-
-<div class="card" id="attack-card"><h2>MITRE ATT&amp;CK · candidate techniques</h2>
-<p class="dim" style="margin:0 0 16px;font-size:13.5px">A single log line almost never confirms a technique. These are behavioral hypotheses to test with surrounding data.</p>
-<div class="attack-grid" id="attack-list"></div>
 </div>
 
 <div class="card" id="detection-card"><h2>Detection idea · draft rule</h2>
@@ -345,31 +341,6 @@ if(document.getElementById('tree-card')){
   document.getElementById('tree-root').innerHTML=renderTreeNode(DECISION_TREE,0);
  }else{
   document.getElementById('tree-card').style.display='none';
- }
-}
-if(document.getElementById('attack-card')){
- const items=(Array.isArray(ATTACK)?ATTACK:(ATTACK&&ATTACK.candidates))||[];
- if(items.length===0){
-  document.getElementById('attack-card').style.display='none';
- }else{
-  document.getElementById('attack-list').innerHTML=items.map(a=>`
-   <div class="attack-item">
-    <div class="attack-head">
-     <div class="attack-title"><span class="attack-id">${esc(a.id)}</span> ${esc(a.name)}</div>
-     <div>${a.label.includes('<span')?a.label:`<span class="badge badge-${esc(a.label).toLowerCase()}">${esc(a.label)}</span>`}</div>
-    </div>
-    <div class="attack-fields"><span class="dim">Fields cited:</span> <code>${esc(a.fields)}</code></div>
-    <div class="attack-criteria">
-     <div class="crit-box crit-confirm">
-      <span class="tag">What would confirm it</span>
-      <div>${esc(a.confirm)}</div>
-     </div>
-     <div class="crit-box crit-ruleout">
-      <span class="tag">What would rule it out</span>
-      <div>${esc(a.rule_out)}</div>
-     </div>
-    </div>
-   </div>`).join('');
  }
 }
 if(document.getElementById('detection-card')){

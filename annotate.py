@@ -483,6 +483,56 @@ def render_raw_log_collapsed(raw_val) -> str:
     )
 
 
+def render_attack_collapsed(attack_data=None) -> str:
+    """Render Section 9: MITRE ATT&CK mapping, server-side escaped, collapsed by default."""
+    items = attack_data if isinstance(attack_data, list) else (
+        attack_data.get("candidates", []) if isinstance(attack_data, dict) else []
+    )
+    if not items:
+        body = (
+            '<p class="dim" style="margin:0">'
+            f'{render_badges("[UNVERIFIED] No ATT&CK technique confirmed from this log alone; corroborate with surrounding telemetry.")}'
+            '</p>'
+        )
+    else:
+        cards = []
+        for a in items:
+            if not isinstance(a, dict):
+                continue
+            aid = esc(a.get("id", "UNKNOWN"))
+            name = esc(a.get("name", ""))
+            raw_lbl = str(a.get("label") or "UNVERIFIED")
+            # Strip any pre-rendered badge HTML if values.json already ran replace_badges
+            lbl_clean = re.sub(r"<[^>]+>", "", raw_lbl).strip() or "UNVERIFIED"
+            fields = esc(a.get("fields", ""))
+            confirm = esc(a.get("confirm", ""))
+            rule_out = esc(a.get("rule_out", ""))
+            cards.append(
+                '<div class="attack-item">'
+                '<div class="attack-head">'
+                f'<div class="attack-title"><span class="attack-id">{aid}</span> {name}</div>'
+                f'<span class="badge badge-{esc(lbl_clean.lower())}">{esc(lbl_clean)}</span>'
+                '</div>'
+                + (f'<div class="attack-fields"><span class="dim">Fields cited:</span> <code>{fields}</code></div>' if fields else '')
+                + (
+                    '<div class="attack-criteria">'
+                    f'<div class="crit-box"><span class="tag">What would confirm it</span><div>{confirm}</div></div>'
+                    f'<div class="crit-box"><span class="tag">What would rule it out</span><div>{rule_out}</div></div>'
+                    '</div>'
+                    if (confirm or rule_out) else ''
+                )
+                + '</div>'
+            )
+        body = '<div class="attack-grid">' + "".join(cards) + "</div>"
+
+    return (
+        '<details class="card collapse-card" id="section-attack">'
+        '<summary class="collapse-summary">ATT&amp;CK mapping · candidate techniques (click to expand)</summary>'
+        f'{body}'
+        '</details>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1715,6 +1765,27 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
     severity_impact = render_severity_impact(explicit_severity)
     next_pivots = render_next_pivots(build_pivot_queries_from_lines(parsed_lines, email_meta))
 
+    attack_items = []
+    if email_meta is not None:
+        from email_parser import compute_verdict
+        v_em = compute_verdict(email_meta)
+        attack_items = [{
+            "id": v_em["mitre_id"],
+            "name": v_em["mitre_name"],
+            "label": "INFERRED",
+            "fields": v_em["mitre_basis"],
+            "confirm": "Confirm malicious landing page or payload via URLScan / VirusTotal.",
+            "rule_out": "Verified legitimate sender and benign destination page.",
+        }]
+    elif log_path.lower().endswith(".json"):
+        try:
+            rj = json.loads(open(log_path, "r", encoding="utf-8", errors="replace").read())
+            if isinstance(rj, dict) and rj.get("ATTACK_JSON"):
+                attack_items = rj["ATTACK_JSON"]
+        except Exception:
+            pass
+    attack_collapsed = render_attack_collapsed(attack_items)
+
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
     normal_count = sum(1 for ln in parsed_lines if ln.status == "normal")
@@ -1749,6 +1820,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         "CONTEXT_BASELINE": context_baseline,
         "SEVERITY_IMPACT": severity_impact,
         "NEXT_PIVOTS": next_pivots,
+        "ATTACK_COLLAPSED": attack_collapsed,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(

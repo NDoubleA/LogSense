@@ -69,6 +69,15 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 .collapse-summary::before{content:"▸";color:var(--text);font-size:13px}
 .collapse-card[open] .collapse-summary::before{content:"▾"}
 .collapse-card[open] .collapse-summary{margin-bottom:14px;color:var(--text)}
+.attack-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.attack-item{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px}
+.attack-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.attack-title{font-size:14px;font-weight:600;color:var(--text)}
+.attack-id{font:600 12px var(--mono);color:var(--dim);margin-right:6px}
+.attack-fields{font:12px var(--mono);color:var(--dim);margin-bottom:8px}
+.attack-criteria{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+@media(max-width:760px){.attack-criteria{grid-template-columns:1fr}}
+.tag{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:4px}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -223,6 +232,7 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
     </div>
     <div class="log-list" id="log-list">{{ANNOTATED_ROWS}}</div>
   </details>
+  {{ATTACK_COLLAPSED}}
   <div class="eyebrow">Evidence · Annotated View · {{LOG_FORMAT}}</div>
   <h1>{{TITLE}}</h1>
   <p class="lede">{{SUBTITLE}}</p>

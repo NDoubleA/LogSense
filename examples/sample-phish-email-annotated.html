@@ -69,6 +69,15 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 .collapse-summary::before{content:"▸";color:var(--text);font-size:13px}
 .collapse-card[open] .collapse-summary::before{content:"▾"}
 .collapse-card[open] .collapse-summary{margin-bottom:14px;color:var(--text)}
+.attack-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.attack-item{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px}
+.attack-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.attack-title{font-size:14px;font-weight:600;color:var(--text)}
+.attack-id{font:600 12px var(--mono);color:var(--dim);margin-right:6px}
+.attack-fields{font:12px var(--mono);color:var(--dim);margin-bottom:8px}
+.attack-criteria{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+@media(max-width:760px){.attack-criteria{grid-template-columns:1fr}}
+.tag{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:4px}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -267,6 +276,7 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
 <div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L23</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Email body line</span></div><pre class="raw-line">--</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 23: No structured fields matched; raw text preserved for analyst review.</div></div></div>
 <div class="log-row status-suspicious"><div class="log-left"><div class="line-head"><span class="lnum">L24</span><span class="badge badge-suspicious">SUSPICIOUS</span><span class="line-summary">Contact-form auto-footer (possible form abuse clue)</span></div><pre class="raw-line">このメールは + i t _ B E A U T Y (<mark class="hl hl-confirmed" data-hl="l24-h0" title="Line 24 · body.url = hxxps[://]it-beauty[.]net">https://it-beauty.net</mark>) のお問い合わせフォームから送信されました</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l24-h0"><div class="callout-head"><span class="callout-cite">Line 24 · body.url = hxxps[://]it-beauty[.]net</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Body contains URL hxxps[://]it-beauty[.]net (domain: it-beauty[.]net).</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Without checking URLScan/VirusTotal, the destination page content and final redirect target are unverified. Never click the link.</div></div></div></div></div></div>
   </details>
+  <details class="card collapse-card" id="section-attack"><summary class="collapse-summary">ATT&amp;CK mapping · candidate techniques (click to expand)</summary><div class="attack-grid"><div class="attack-item"><div class="attack-head"><div class="attack-title"><span class="attack-id">T1566.002</span> Phishing: Spearphishing Link</div><span class="badge badge-inferred">INFERRED</span></div><div class="attack-fields"><span class="dim">Fields cited:</span> <code>body URL on L22 with no attachment</code></div><div class="attack-criteria"><div class="crit-box"><span class="tag">What would confirm it</span><div>Confirm malicious landing page or payload via URLScan / VirusTotal.</div></div><div class="crit-box"><span class="tag">What would rule it out</span><div>Verified legitimate sender and benign destination page.</div></div></div></div></div></details>
   <div class="eyebrow">Evidence · Annotated View · Email Headers / Body (.eml)</div>
   <h1>sample-phish-email.eml</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-phish-email.eml (24 lines). Click any highlighted field or callout to cross-highlight.</p>

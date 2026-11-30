@@ -426,6 +426,24 @@ def test_raw_log_once_and_collapsed(tmp: str) -> None:
     print("PASS: Section 8 Raw log appears once, collapsed by default, and escapes XSS")
 
 
+def test_attack_collapsed_server_rendered(tmp: str) -> None:
+    out_def = os.path.join(tmp, "att-def.html")
+    run_cmd([FILL_PY, os.path.join(HERE, "example.json"), out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert '<details class="card collapse-card" id="section-attack">' in txt
+    assert txt.index('id="section-raw"') < txt.index('id="section-attack"')
+    assert "attack-list" not in txt  # no innerHTML attack rendering
+    assert "T1078" in txt
+
+    out_em = os.path.join(tmp, "att-em.html")
+    run_cmd([ANNOTATE_PY, os.path.join(HERE, "examples", "sample-phish-email.eml"), out_em])
+    txt_em = open(out_em, encoding="utf-8").read()
+    assert '<details class="card collapse-card" id="section-attack">' in txt_em
+    assert txt_em.index('id="section-raw"') < txt_em.index('id="section-attack"')
+    assert "T1566.002" in txt_em
+    print("PASS: Section 9 ATT&CK mapping is collapsed and server-rendered without innerHTML")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -441,6 +459,7 @@ def main() -> None:
         test_severity_and_impact(tmp)
         test_next_pivots_kql_and_splunk(tmp)
         test_raw_log_once_and_collapsed(tmp)
+        test_attack_collapsed_server_rendered(tmp)
     print("ALL TESTS PASSED")
 
 
