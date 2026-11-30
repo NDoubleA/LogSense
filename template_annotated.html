@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}} · Annotated View</title>
+<style>
+:root{
+  --bg:#09090b;--card:#111114;--card2:#16161a;--line:#24242a;
+  --text:#e8e8ec;--dim:#9494a0;--gold:#e6b84f;
+  --green:#4ade80;--greenbg:#4ade801c;--greenbd:#4ade8055;
+  --amber:#fbbf24;--amberbg:#f59e0b1f;--amberbd:#f59e0b55;
+  --red:#f43f5e;--redbg:#f43f5e20;--redbd:#f43f5e60;
+  --blue:#38bdf8;--bluebg:#38bdf81a;--bluebd:#38bdf855;
+  --gray:#a1a1aa;--graybg:#8b8b961f;--graybd:#8b8b9655;
+  --r:18px;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);
+  background-image:radial-gradient(900px 500px at 15% -10%,#e6b84f14,transparent),
+                   radial-gradient(800px 500px at 110% 10%,#38bdf80f,transparent);
+  color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
+}
+main{max-width:1280px;margin:0 auto;padding:40px 22px 88px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
+h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
+.lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#0006;color:var(--text)}
+.chip-gold{color:var(--gold);border-color:#e6b84f55}
+.chip-normal{color:var(--green);border-color:var(--greenbd);background:var(--greenbg)}
+.chip-suspicious{color:var(--red);border-color:var(--redbd);background:var(--redbg)}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin:20px 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 14px}
+h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+code{font:12.5px var(--mono);background:#050507;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:#e8e8ec}
+.dim{color:var(--dim)}
+
+/* Evidence label badges */
+.badge{display:inline-flex;align-items:center;font:700 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:6px;vertical-align:middle;white-space:nowrap}
+.badge-confirmed{background:var(--greenbg);color:var(--green);border:1px solid var(--greenbd)}
+.badge-inferred{background:var(--amberbg);color:var(--amber);border:1px solid var(--amberbd)}
+.badge-unverified{background:var(--bluebg);color:var(--blue);border:1px solid var(--bluebd)}
+.badge-unknown{background:var(--graybg);color:var(--gray);border:1px solid var(--graybd)}
+.badge-suspicious{background:var(--redbg);color:var(--red);border:1px solid var(--redbd)}
+.badge-normal{background:var(--greenbg);color:var(--green);border:1px solid var(--greenbd)}
+
+/* Plain-English impact box */
+.impact-box{border:1px solid #e6b84f44;border-left:4px solid var(--gold);border-radius:14px;background:#0d0d11;padding:16px 20px}
+.impact-line{margin:0;font-size:15.5px;line-height:1.65;color:var(--text)}
+.impact-line + .impact-line{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+
+/* Flow diagram */
+.flow-wrap{overflow-x:auto;padding:6px 0}
+.flow-svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.flow-note{font-size:13px;color:var(--dim);margin:10px 0 0}
+
+/* Legend & filter bar */
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12.5px;color:var(--dim)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.sw-green{background:var(--green)}.sw-amber{background:var(--amber)}.sw-red{background:var(--red)}
+.filters{display:inline-flex;gap:6px;background:#050507;border:1px solid var(--line);border-radius:999px;padding:4px}
+.fbtn{font:500 12.5px var(--sans);color:var(--dim);background:transparent;border:none;border-radius:999px;padding:6px 14px;cursor:pointer;transition:.15s}
+.fbtn:hover{color:var(--text)}
+.fbtn.active{background:#1d1d24;color:var(--gold)}
+
+/* Annotated log rows */
+.log-list{display:flex;flex-direction:column;gap:14px}
+.log-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);gap:14px;border:1px solid var(--line);border-radius:14px;background:#0b0b0e;padding:14px;border-left:4px solid var(--line)}
+.log-row.status-normal{border-left-color:var(--green)}
+.log-row.status-suspicious{border-left-color:var(--red);background:linear-gradient(90deg,#f43f5e0c,#0b0b0e 28%)}
+.log-row.hidden{display:none}
+@media(max-width:960px){.log-row{grid-template-columns:1fr}}
+
+.log-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.line-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lnum{font:700 12px var(--mono);color:var(--gold);background:#17171d;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.line-summary{font-size:12.5px;color:var(--dim)}
+.raw-line{font:12.5px/1.75 var(--mono);background:#050507;border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;color:#c8c8d2;margin:0}
+
+/* Field highlights inside raw line */
+mark.hl{border-radius:4px;padding:1px 3px;cursor:pointer;transition:outline .12s,filter .12s;font-weight:600}
+mark.hl-confirmed{background:var(--greenbg);color:#86efac;border-bottom:2px solid var(--green)}
+mark.hl-inferred{background:var(--amberbg);color:#fde68a;border-bottom:2px solid var(--amber)}
+mark.hl-suspicious{background:var(--redbg);color:#fda4af;border-bottom:2px solid var(--red)}
+mark.hl.focused{outline:2px solid #fff;filter:brightness(1.2)}
+
+/* Callout boxes */
+.callouts{display:flex;flex-direction:column;gap:8px;min-width:0}
+.callout{border:1px solid var(--line);border-radius:10px;background:#111116;padding:10px 12px;font-size:13px;transition:border-color .15s,background .15s;cursor:pointer}
+.callout.hl-confirmed{border-left:3px solid var(--green)}
+.callout.hl-inferred{border-left:3px solid var(--amber)}
+.callout.hl-suspicious{border-left:3px solid var(--red)}
+.callout.focused{border-color:#fff;background:#181822}
+.callout-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.callout-cite{font:600 11.5px var(--mono);color:var(--text);word-break:break-all}
+.callout-body{display:flex;flex-direction:column;gap:5px}
+.callout-row{line-height:1.45;color:#d4d4dc}
+.callout-k{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-right:5px}
+.no-callouts{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+
+/* What this can't prove */
+.cant-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cant-list{grid-template-columns:1fr}}
+.cant-item{border:1px solid #f43f5e33;border-left:3px solid var(--red);border-radius:12px;background:#0d0d11;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.cant-item strong{color:var(--text)}
+
+/* Optional Email Triage 5-Step Assistant */
+.triage-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:860px){.triage-grid{grid-template-columns:1fr}}
+.triage-step{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px;font-size:13.5px}
+.triage-step h3{margin:0 0 6px;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.triage-step ul{margin:6px 0 0;padding-left:18px}.triage-step li{margin:4px 0}
+.safe-rule{border:1px solid var(--amberbd);background:var(--amberbg);color:#fde68a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.md-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 8px}
+.copy-btn{font:600 12px var(--mono);color:var(--gold);background:#17171f;border:1px solid #e6b84f55;border-radius:999px;padding:6px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.copy-btn:hover{background:#e6b84f22}
+.lookup-link{font:600 11px var(--mono);color:var(--blue);background:var(--bluebg);border:1px solid var(--bluebd);border-radius:999px;padding:2px 9px;text-decoration:none;display:inline-flex;align-items:center}
+.lookup-link:hover{filter:brightness(1.2)}
+.verdict-banner{border-radius:14px;padding:14px 16px;margin-bottom:14px;border:1px solid var(--line);background:#0c0c10}
+.verdict-banner.v-suspicious{border-left:4px solid var(--amber);background:linear-gradient(90deg,#f59e0b14,#0c0c10 35%)}
+.verdict-banner.v-malicious{border-left:4px solid var(--red);background:linear-gradient(90deg,#f43f5e16,#0c0c10 35%)}
+.verdict-banner.v-benign{border-left:4px solid var(--green);background:linear-gradient(90deg,#4ade8012,#0c0c10 35%)}
+.verdict-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.verdict-title{font:800 14px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.align-table,.ioc-table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}
+.align-table th,.ioc-table th{text-align:left;padding:6px 8px;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);border-bottom:1px solid var(--line)}
+.align-table td,.ioc-table td{padding:7px 8px;border-bottom:1px solid #1b1b22;vertical-align:middle}
+.ioc-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.next-steps{border:1px solid var(--bluebd);border-left:4px solid var(--blue);border-radius:12px;background:#0b0e14;padding:12px 14px;margin:12px 0;font-size:13.5px}
+.next-steps h3{margin:0 0 6px;font:700 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.next-steps ul{margin:4px 0 0;padding-left:18px}.next-steps li{margin:4px 0}
+pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;white-space:pre-wrap;color:#d4d4dc;margin:0}
+.footer-note{margin-top:24px;font-size:12.5px;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Evidence · Annotated View · {{LOG_FORMAT}}</div>
+  <h1>{{TITLE}}</h1>
+  <p class="lede">{{SUBTITLE}}</p>
+  <div class="meta">
+    <span class="chip chip-gold">Lines: {{LINE_COUNT}}</span>
+    <span class="chip chip-normal">Normal: {{NORMAL_COUNT}}</span>
+    <span class="chip chip-suspicious">Suspicious: {{SUSPICIOUS_COUNT}}</span>
+    <span class="chip">Mode: Read-only annotated view</span>
+    {{EXAMPLE_BADGE}}
+  </div>
+
+  <div class="card">
+    <h2>Plain-English impact · for non-technical staff</h2>
+    <div class="impact-box">
+      <p class="impact-line">{{IMPACT_LINE_1}}</p>
+      <p class="impact-line">{{IMPACT_LINE_2}}</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Observed chain · built only from log fields</h2>
+    <div class="flow-wrap">{{FLOW_SVG}}</div>
+    <p class="flow-note">{{FLOW_NOTE}}</p>
+  </div>
+
+  <div class="card">
+    <h2>Annotated raw log · line-by-line highlights &amp; callouts</h2>
+    <div class="toolbar">
+      <div class="legend">
+        <span><span class="swatch sw-green"></span><span class="badge badge-confirmed">CONFIRMED</span> directly in field</span>
+        <span><span class="swatch sw-amber"></span><span class="badge badge-inferred">INFERRED</span> derived from fields</span>
+        <span><span class="swatch sw-red"></span><span class="badge badge-suspicious">SUSPICIOUS</span> notable indicator</span>
+        <span><span class="badge badge-unverified">UNVERIFIED</span> needs outside check</span>
+      </div>
+      <div class="filters" role="group" aria-label="Filter log lines">
+        <button class="fbtn active" data-filter="all" onclick="filterLines('all',this)">All ({{LINE_COUNT}})</button>
+        <button class="fbtn" data-filter="suspicious" onclick="filterLines('suspicious',this)">Suspicious ({{SUSPICIOUS_COUNT}})</button>
+        <button class="fbtn" data-filter="normal" onclick="filterLines('normal',this)">Normal ({{NORMAL_COUNT}})</button>
+      </div>
+    </div>
+    <div class="log-list" id="log-list">{{ANNOTATED_ROWS}}</div>
+  </div>
+
+  {{EMAIL_TRIAGE_CARD}}
+
+  <div class="card">
+    <h2>What this can't prove</h2>
+    <ul class="cant-list">{{CANT_PROVE_ITEMS}}</ul>
+  </div>
+
+  <p class="footer-note">Generated read-only from the input log. No containment actions are prescribed; verify all inferred and unverified items against corroborating logs.</p>
+</main>
+<script>
+function filterLines(kind, btn){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.log-row').forEach(row=>{
+    if(kind==='all'){row.classList.remove('hidden');return;}
+    const match=row.classList.contains('status-'+kind);
+    row.classList.toggle('hidden',!match);
+  });
+}
+function focusToken(id){
+  document.querySelectorAll('.focused').forEach(el=>el.classList.remove('focused'));
+  if(!id) return;
+  document.querySelectorAll('[data-hl="'+id+'"]').forEach(el=>el.classList.add('focused'));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-hl]');
+  if(t){focusToken(t.getAttribute('data-hl'));}
+});
+function copyTextById(id, btn){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const txt=el.innerText||el.textContent||'';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>{const orig=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=orig,1500);});
+  }
+}
+</script>
+</body>
+</html>

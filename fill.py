@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Fill the /evidence template. Usage: python3 fill.py [--overwrite] values.json out.html
+"""Fill the /evidence template. Usage:
+  python3 fill.py [--overwrite] values.json out.html
+  python3 fill.py --mode annotated [--overwrite] logfile out.html
 values.json: keys = placeholder names. *_JSON keys hold real JSON (lists/objects/strings);
 all other keys hold HTML strings. Refuses to overwrite unless --overwrite/-f is passed,
 and fails on any leftover {{PLACEHOLDER}}."""
@@ -24,8 +26,36 @@ def replace_badges(obj):
     return obj
 
 here = os.path.dirname(os.path.abspath(__file__))
-allow_overwrite = "--overwrite" in sys.argv or "-f" in sys.argv or os.environ.get("OVERWRITE") == "1"
-args = [a for a in sys.argv[1:] if not a.startswith("-")]
+raw_argv = sys.argv[1:]
+allow_overwrite = "--overwrite" in raw_argv or "-f" in raw_argv or os.environ.get("OVERWRITE") == "1"
+
+mode = "default"
+positional = []
+i = 0
+while i < len(raw_argv):
+    tok = raw_argv[i]
+    if tok == "--annotated":
+        mode = "annotated"
+    elif tok.startswith("--mode="):
+        mode = tok.split("=", 1)[1].strip().lower()
+    elif tok == "--mode" and i + 1 < len(raw_argv):
+        mode = raw_argv[i + 1].strip().lower()
+        i += 1
+    elif not tok.startswith("-"):
+        positional.append(tok)
+    i += 1
+
+if mode == "annotated":
+    if len(positional) < 2:
+        sys.exit("Usage: python3 fill.py --mode annotated [--overwrite] <logfile> <out.html>")
+    from annotate import generate_annotated_html
+    out = generate_annotated_html(positional[0], positional[1], allow_overwrite=allow_overwrite)
+    print("wrote", out)
+    sys.exit(0)
+elif mode != "default":
+    sys.exit(f"Unknown mode: {mode} (supported: default, annotated)")
+
+args = positional
 if len(args) < 2:
     sys.exit("Usage: python3 fill.py [--overwrite] values.json out.html")
 vals_path, out = args[0], args[1]

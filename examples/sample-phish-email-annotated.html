@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sample-phish-email.eml · Annotated View</title>
+<style>
+:root{
+  --bg:#09090b;--card:#111114;--card2:#16161a;--line:#24242a;
+  --text:#e8e8ec;--dim:#9494a0;--gold:#e6b84f;
+  --green:#4ade80;--greenbg:#4ade801c;--greenbd:#4ade8055;
+  --amber:#fbbf24;--amberbg:#f59e0b1f;--amberbd:#f59e0b55;
+  --red:#f43f5e;--redbg:#f43f5e20;--redbd:#f43f5e60;
+  --blue:#38bdf8;--bluebg:#38bdf81a;--bluebd:#38bdf855;
+  --gray:#a1a1aa;--graybg:#8b8b961f;--graybd:#8b8b9655;
+  --r:18px;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);
+  background-image:radial-gradient(900px 500px at 15% -10%,#e6b84f14,transparent),
+                   radial-gradient(800px 500px at 110% 10%,#38bdf80f,transparent);
+  color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
+}
+main{max-width:1280px;margin:0 auto;padding:40px 22px 88px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
+h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
+.lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#0006;color:var(--text)}
+.chip-gold{color:var(--gold);border-color:#e6b84f55}
+.chip-normal{color:var(--green);border-color:var(--greenbd);background:var(--greenbg)}
+.chip-suspicious{color:var(--red);border-color:var(--redbd);background:var(--redbg)}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin:20px 0}
+h2{display:flex;align-items:center;gap:10px;font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 14px}
+h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+code{font:12.5px var(--mono);background:#050507;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:#e8e8ec}
+.dim{color:var(--dim)}
+
+/* Evidence label badges */
+.badge{display:inline-flex;align-items:center;font:700 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:6px;vertical-align:middle;white-space:nowrap}
+.badge-confirmed{background:var(--greenbg);color:var(--green);border:1px solid var(--greenbd)}
+.badge-inferred{background:var(--amberbg);color:var(--amber);border:1px solid var(--amberbd)}
+.badge-unverified{background:var(--bluebg);color:var(--blue);border:1px solid var(--bluebd)}
+.badge-unknown{background:var(--graybg);color:var(--gray);border:1px solid var(--graybd)}
+.badge-suspicious{background:var(--redbg);color:var(--red);border:1px solid var(--redbd)}
+.badge-normal{background:var(--greenbg);color:var(--green);border:1px solid var(--greenbd)}
+
+/* Plain-English impact box */
+.impact-box{border:1px solid #e6b84f44;border-left:4px solid var(--gold);border-radius:14px;background:#0d0d11;padding:16px 20px}
+.impact-line{margin:0;font-size:15.5px;line-height:1.65;color:var(--text)}
+.impact-line + .impact-line{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+
+/* Flow diagram */
+.flow-wrap{overflow-x:auto;padding:6px 0}
+.flow-svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.flow-note{font-size:13px;color:var(--dim);margin:10px 0 0}
+
+/* Legend & filter bar */
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12.5px;color:var(--dim)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.sw-green{background:var(--green)}.sw-amber{background:var(--amber)}.sw-red{background:var(--red)}
+.filters{display:inline-flex;gap:6px;background:#050507;border:1px solid var(--line);border-radius:999px;padding:4px}
+.fbtn{font:500 12.5px var(--sans);color:var(--dim);background:transparent;border:none;border-radius:999px;padding:6px 14px;cursor:pointer;transition:.15s}
+.fbtn:hover{color:var(--text)}
+.fbtn.active{background:#1d1d24;color:var(--gold)}
+
+/* Annotated log rows */
+.log-list{display:flex;flex-direction:column;gap:14px}
+.log-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);gap:14px;border:1px solid var(--line);border-radius:14px;background:#0b0b0e;padding:14px;border-left:4px solid var(--line)}
+.log-row.status-normal{border-left-color:var(--green)}
+.log-row.status-suspicious{border-left-color:var(--red);background:linear-gradient(90deg,#f43f5e0c,#0b0b0e 28%)}
+.log-row.hidden{display:none}
+@media(max-width:960px){.log-row{grid-template-columns:1fr}}
+
+.log-left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.line-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lnum{font:700 12px var(--mono);color:var(--gold);background:#17171d;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.line-summary{font-size:12.5px;color:var(--dim)}
+.raw-line{font:12.5px/1.75 var(--mono);background:#050507;border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;color:#c8c8d2;margin:0}
+
+/* Field highlights inside raw line */
+mark.hl{border-radius:4px;padding:1px 3px;cursor:pointer;transition:outline .12s,filter .12s;font-weight:600}
+mark.hl-confirmed{background:var(--greenbg);color:#86efac;border-bottom:2px solid var(--green)}
+mark.hl-inferred{background:var(--amberbg);color:#fde68a;border-bottom:2px solid var(--amber)}
+mark.hl-suspicious{background:var(--redbg);color:#fda4af;border-bottom:2px solid var(--red)}
+mark.hl.focused{outline:2px solid #fff;filter:brightness(1.2)}
+
+/* Callout boxes */
+.callouts{display:flex;flex-direction:column;gap:8px;min-width:0}
+.callout{border:1px solid var(--line);border-radius:10px;background:#111116;padding:10px 12px;font-size:13px;transition:border-color .15s,background .15s;cursor:pointer}
+.callout.hl-confirmed{border-left:3px solid var(--green)}
+.callout.hl-inferred{border-left:3px solid var(--amber)}
+.callout.hl-suspicious{border-left:3px solid var(--red)}
+.callout.focused{border-color:#fff;background:#181822}
+.callout-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.callout-cite{font:600 11.5px var(--mono);color:var(--text);word-break:break-all}
+.callout-body{display:flex;flex-direction:column;gap:5px}
+.callout-row{line-height:1.45;color:#d4d4dc}
+.callout-k{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-right:5px}
+.no-callouts{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+
+/* What this can't prove */
+.cant-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cant-list{grid-template-columns:1fr}}
+.cant-item{border:1px solid #f43f5e33;border-left:3px solid var(--red);border-radius:12px;background:#0d0d11;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.cant-item strong{color:var(--text)}
+
+/* Optional Email Triage 5-Step Assistant */
+.triage-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:860px){.triage-grid{grid-template-columns:1fr}}
+.triage-step{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px;font-size:13.5px}
+.triage-step h3{margin:0 0 6px;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.triage-step ul{margin:6px 0 0;padding-left:18px}.triage-step li{margin:4px 0}
+.safe-rule{border:1px solid var(--amberbd);background:var(--amberbg);color:#fde68a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.md-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 8px}
+.copy-btn{font:600 12px var(--mono);color:var(--gold);background:#17171f;border:1px solid #e6b84f55;border-radius:999px;padding:6px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.copy-btn:hover{background:#e6b84f22}
+.lookup-link{font:600 11px var(--mono);color:var(--blue);background:var(--bluebg);border:1px solid var(--bluebd);border-radius:999px;padding:2px 9px;text-decoration:none;display:inline-flex;align-items:center}
+.lookup-link:hover{filter:brightness(1.2)}
+.verdict-banner{border-radius:14px;padding:14px 16px;margin-bottom:14px;border:1px solid var(--line);background:#0c0c10}
+.verdict-banner.v-suspicious{border-left:4px solid var(--amber);background:linear-gradient(90deg,#f59e0b14,#0c0c10 35%)}
+.verdict-banner.v-malicious{border-left:4px solid var(--red);background:linear-gradient(90deg,#f43f5e16,#0c0c10 35%)}
+.verdict-banner.v-benign{border-left:4px solid var(--green);background:linear-gradient(90deg,#4ade8012,#0c0c10 35%)}
+.verdict-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.verdict-title{font:800 14px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.align-table,.ioc-table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}
+.align-table th,.ioc-table th{text-align:left;padding:6px 8px;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);border-bottom:1px solid var(--line)}
+.align-table td,.ioc-table td{padding:7px 8px;border-bottom:1px solid #1b1b22;vertical-align:middle}
+.ioc-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.next-steps{border:1px solid var(--bluebd);border-left:4px solid var(--blue);border-radius:12px;background:#0b0e14;padding:12px 14px;margin:12px 0;font-size:13.5px}
+.next-steps h3{margin:0 0 6px;font:700 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.next-steps ul{margin:4px 0 0;padding-left:18px}.next-steps li{margin:4px 0}
+pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;white-space:pre-wrap;color:#d4d4dc;margin:0}
+.footer-note{margin-top:24px;font-size:12.5px;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Evidence · Annotated View · Email Headers / Body (.eml)</div>
+  <h1>sample-phish-email.eml</h1>
+  <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-phish-email.eml (24 lines). Click any highlighted field or callout to cross-highlight.</p>
+  <div class="meta">
+    <span class="chip chip-gold">Lines: 24</span>
+    <span class="chip chip-normal">Normal: 19</span>
+    <span class="chip chip-suspicious">Suspicious: 5</span>
+    <span class="chip">Mode: Read-only annotated view</span>
+    <span class="chip" style="color:#9494a0;border-color:#3a3a44">Example data: synthetic / redacted</span>
+  </div>
+
+  <div class="card">
+    <h2>Plain-English impact · for non-technical staff</h2>
+    <div class="impact-box">
+      <p class="impact-line"><span class="badge badge-confirmed">CONFIRMED</span> This email was sent from info@it-beauty.net (server IP 163[.]44[.]185[.]72) with SPF=pass, DMARC=pass, and 1 external link(s) pointing to a different website (hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9).</p>
+      <p class="impact-line"><span class="badge badge-inferred">INFERRED</span> The message shows classic phishing/contact-form abuse signs (links to an unrelated external site; replies go to a different domain (it.beauty11@gmail.com); headers/footer indicate a website contact form (PHPMailer) rather than the brand named in the body). <span class="badge badge-unverified">UNVERIFIED</span> These headers alone cannot prove whether anyone clicked the link or what the destination page hosts until checked in URLScan/VirusTotal.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Observed chain · built only from log fields</h2>
+    <div class="flow-wrap"><svg class="flow-svg" viewBox="0 0 1180 268" width="1180" height="268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Observed log chain diagram">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#8b8b96"/></marker><marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/></marker></defs>
+<text x="140.0" y="22" text-anchor="middle" fill="#e6b84f" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="1.4">SOURCE IP</text>
+<text x="440.0" y="22" text-anchor="middle" fill="#e6b84f" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="1.4">HOST / SENSOR</text>
+<text x="740.0" y="22" text-anchor="middle" fill="#e6b84f" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="1.4">ACCOUNT(S)</text>
+<text x="1040.0" y="22" text-anchor="middle" fill="#e6b84f" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" letter-spacing="1.4">OUTCOME</text>
+<path d="M 860.0 70.0 C 890.0 70.0, 890.0 70.0, 920.0 70.0" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#arr)" opacity="0.85"/>
+<path d="M 260.0 70.0 C 290.0 70.0, 290.0 140.0, 320.0 140.0" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#arr)" opacity="0.85"/>
+<path d="M 560.0 140.0 C 590.0 140.0, 590.0 70.0, 620.0 70.0" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#arr)" opacity="0.85"/>
+<path d="M 860.0 70.0 C 890.0 70.0, 890.0 140.0, 920.0 140.0" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#arr)" opacity="0.85"/>
+<path d="M 260.0 70.0 C 290.0 70.0, 290.0 140.0, 320.0 140.0" fill="none" stroke="#f43f5e" stroke-width="1.8" marker-end="url(#arr-red)" opacity="0.85"/>
+<path d="M 560.0 140.0 C 590.0 140.0, 590.0 70.0, 620.0 70.0" fill="none" stroke="#f43f5e" stroke-width="1.8" marker-end="url(#arr-red)" opacity="0.85"/>
+<path d="M 860.0 70.0 C 890.0 70.0, 890.0 210.0, 920.0 210.0" fill="none" stroke="#f43f5e" stroke-width="1.8" marker-end="url(#arr-red)" opacity="0.85"/>
+<rect x="20" y="42" width="240" height="56" rx="12" fill="#190d11" stroke="#f43f5e" stroke-width="1.4"/><text x="32" y="66" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">163.44.185.72</text><text x="32" y="84" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">Received.ip · L6,L7,L8,L22 · CON…</text>
+<rect x="320" y="42" width="240" height="56" rx="12" fill="#0d1612" stroke="#4ade80" stroke-width="1.4"/><text x="332" y="66" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">2002:a05:640c:c008:10b0:28…</text><text x="332" y="84" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">Received.by · L2 · CONFIRMED</text>
+<rect x="320" y="112" width="240" height="56" rx="12" fill="#190d11" stroke="#f43f5e" stroke-width="1.4"/><text x="332" y="136" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">mx.google.com</text><text x="332" y="154" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">Received.by · L6,L7,L8,L22 · CON…</text>
+<rect x="320" y="182" width="240" height="56" rx="12" fill="#0d1612" stroke="#4ade80" stroke-width="1.4"/><text x="332" y="206" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">std005.phy.lolipop.jp</text><text x="332" y="224" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">Received.by · L9 · CONFIRMED</text>
+<rect x="620" y="42" width="240" height="56" rx="12" fill="#190d11" stroke="#f43f5e" stroke-width="1.4"/><text x="632" y="66" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">info@it-beauty.net</text><text x="632" y="84" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">From · L4,L5,L6,L7+3 · CONFIRMED</text>
+<rect x="620" y="112" width="240" height="56" rx="12" fill="#190d11" stroke="#f43f5e" stroke-width="1.4"/><text x="632" y="136" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">it.beauty11@gmail.com</text><text x="632" y="154" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">Reply-To · L15 · CONFIRMED</text>
+<rect x="920" y="42" width="240" height="56" rx="12" fill="#0d1612" stroke="#4ade80" stroke-width="1.4"/><text x="932" y="66" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">DMARC=pass (p=NONE)</text><text x="932" y="84" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">dmarc · L4,L8 · CONFIRMED</text>
+<rect x="920" y="112" width="240" height="56" rx="12" fill="#0d1612" stroke="#4ade80" stroke-width="1.4"/><text x="932" y="136" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">SPF=pass</text><text x="932" y="154" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">Received-SPF · L7 · CONFIRMED</text>
+<rect x="920" y="182" width="240" height="56" rx="12" fill="#190d11" stroke="#f43f5e" stroke-width="1.4"/><text x="932" y="206" fill="#e8e8ec" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">External URL (te[.]legra[.…</text><text x="932" y="224" fill="#9494a0" font-family="JetBrains Mono,monospace" font-size="10">body.url · L22 · CONFIRMED</text>
+</svg></div>
+    <p class="flow-note"><span class="badge badge-confirmed">CONFIRMED</span> Every box and arrow above comes directly from fields recorded in the input log. <span class="badge badge-unknown">UNKNOWN</span> Any dashed box marks a column not recorded by this sensor; nothing was invented.</p>
+  </div>
+
+  <div class="card">
+    <h2>Annotated raw log · line-by-line highlights &amp; callouts</h2>
+    <div class="toolbar">
+      <div class="legend">
+        <span><span class="swatch sw-green"></span><span class="badge badge-confirmed">CONFIRMED</span> directly in field</span>
+        <span><span class="swatch sw-amber"></span><span class="badge badge-inferred">INFERRED</span> derived from fields</span>
+        <span><span class="swatch sw-red"></span><span class="badge badge-suspicious">SUSPICIOUS</span> notable indicator</span>
+        <span><span class="badge badge-unverified">UNVERIFIED</span> needs outside check</span>
+      </div>
+      <div class="filters" role="group" aria-label="Filter log lines">
+        <button class="fbtn active" data-filter="all" onclick="filterLines('all',this)">All (24)</button>
+        <button class="fbtn" data-filter="suspicious" onclick="filterLines('suspicious',this)">Suspicious (5)</button>
+        <button class="fbtn" data-filter="normal" onclick="filterLines('normal',this)">Normal (19)</button>
+      </div>
+    </div>
+    <div class="log-list" id="log-list"><div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L1</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Delivered-To: recipient@example.com</span></div><pre class="raw-line">Delivered-To: <mark class="hl hl-confirmed" data-hl="l1-h0" title="Line 1 · Delivered-To = recipient@example.com">recipient@example.com</mark></pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l1-h0"><div class="callout-head"><span class="callout-cite">Line 1 · Delivered-To = recipient@example.com</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Delivered-To records recipient &#x27;recipient@example.com&#x27;.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Does not show whether the recipient interacted with the message.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L2</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">SMTP Received hop</span></div><pre class="raw-line">Received: by <mark class="hl hl-confirmed" data-hl="l2-h0" title="Line 2 · Received.by = 2002:a05:640c:c008:10b0:283:e2ab:2c27">2002:a05:640c:c008:10b0:283:e2ab:2c27</mark> with SMTP id 8-n1csp1315378eim; Mon, 23 Nov 2026 19:13:13 -0800 (PST)</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l2-h0"><div class="callout-head"><span class="callout-cite">Line 2 · Received.by = 2002:a05:640c:c008:10b0:283:e2ab:2c27</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Mail server &#x27;2002:a05:640c:c008:10b0:283:e2ab:2c27&#x27; recorded receiving this hop.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Does not show upstream activity before this server accepted the message.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L3</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Email header / continuation line</span></div><pre class="raw-line">X-Received: by 2002:a05:6a21:7704:b0:3eb:4b16:1afb with SMTP id adf61e73a8af0-4014e6566f5mr11895318637.56.1795489993499; Mon, 23 Nov 2026 19:13:13 -0800 (PST)</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 3: No structured fields matched; raw text preserved for analyst review.</div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L4</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">ARC-Authentication-Results (SPF/DKIM/DMARC)</span></div><pre class="raw-line">ARC-Authentication-Results: i=1; mx.google.com; <mark class="hl hl-confirmed" data-hl="l4-h0" title="Line 4 · ARC-Authentication-Results.spf = pass">spf=pass</mark> (google.com: domain of info@it-beauty.net designates 163.44.185.72 as permitted sender) smtp.mailfrom=info@it-beauty.net; <mark class="hl hl-inferred" data-hl="l4-h1" title="Line 4 · ARC-Authentication-Results.dmarc = pass">dmarc=pass</mark> (<mark class="hl hl-inferred" data-hl="l4-h2" title="Line 4 · dmarc.policy = p=NONE">p=NONE</mark> sp=NONE dis=NONE) header.from=it-beauty.net</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l4-h0"><div class="callout-head"><span class="callout-cite">Line 4 · ARC-Authentication-Results.spf = pass</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> ARC-Authentication-Results recorded spf=pass.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> SPF checks the Return-Path server authorisation, not whether the email content is legitimate.</div></div></div><div class="callout hl-inferred" data-hl="l4-h1"><div class="callout-head"><span class="callout-cite">Line 4 · ARC-Authentication-Results.dmarc = pass</span><span><span class="badge badge-inferred">INFERRED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> ARC-Authentication-Results recorded dmarc=pass. <span class="badge badge-inferred">INFERRED</span> Passing DMARC via SPF alone (with no DKIM) only confirms alignment with the From domain—not that a claimed third-party brand sent it.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> DMARC pass does not rule out phishing sent through a legitimate domain&#x27;s web form or compromised host.</div></div></div><div class="callout hl-inferred" data-hl="l4-h2"><div class="callout-head"><span class="callout-cite">Line 4 · dmarc.policy = p=NONE</span><span><span class="badge badge-inferred">INFERRED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Sender domain publishes DMARC policy p=NONE. <span class="badge badge-inferred">INFERRED</span> p=NONE is monitor-only and does not enforce rejection of unaligned mail.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Does not show whether the domain owner actively reviews DMARC reports.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L5</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Return-Path: info@it-beauty.net</span></div><pre class="raw-line">Return-Path: &lt;<mark class="hl hl-confirmed" data-hl="l5-h0" title="Line 5 · Return-Path = info@it-beauty.net">info@it-beauty.net</mark>&gt;</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l5-h0"><div class="callout-head"><span class="callout-cite">Line 5 · Return-Path = info@it-beauty.net</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Envelope bounce address (Return-Path) is &#x27;info@it-beauty.net&#x27;. <span class="badge badge-confirmed">CONFIRMED</span> Domain aligns with From header.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> Matching Return-Path and From does not prove the email body is legitimate.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L6</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">SMTP Received hop</span></div><pre class="raw-line">Received: from <mark class="hl hl-confirmed" data-hl="l6-h0" title="Line 6 · Received.from = std005.phy.lolipop.jp">std005.phy.lolipop.jp</mark> (std005.phy.lolipop.jp. [<mark class="hl hl-confirmed" data-hl="l6-h1" title="Line 6 · Received.ip = 163.44.185.72">163.44.185.72</mark>]) by <mark class="hl hl-confirmed" data-hl="l6-h2" title="Line 6 · Received.by = mx.google.com">mx.google.com</mark> with ESMTPS id 41be03b00d2f7-cde8d125a26si18930557a12.371.2026.11.23.19.13.13 for &lt;recipient@example.com&gt; (version=TLS1_2 cipher=ECDHE-ECDSA-AES128-GCM-SHA256 bits=128/128); Mon, 23 Nov 2026 19:13:13 -0800 (PST)</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l6-h0"><div class="callout-head"><span class="callout-cite">Line 6 · Received.from = std005.phy.lolipop.jp</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Hop records sending host &#x27;std005.phy.lolipop.jp&#x27;.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> HELO/EHLO names can be configured by the sender; trust only the receiving MTA&#x27;s recorded IP.</div></div></div><div class="callout hl-confirmed" data-hl="l6-h1"><div class="callout-head"><span class="callout-cite">Line 6 · Received.ip = 163.44.185.72</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Receiving MTA recorded connecting server IP 163.44.185.72 in this Received hop.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> Does not prove who controlled the server or whether a web form/account on it was abused.</div></div></div><div class="callout hl-confirmed" data-hl="l6-h2"><div class="callout-head"><span class="callout-cite">Line 6 · Received.by = mx.google.com</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Mail server &#x27;mx.google.com&#x27; recorded receiving this hop.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Does not show upstream activity before this server accepted the message.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L7</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">SPF evaluation (pass)</span></div><pre class="raw-line">Received-SPF: <mark class="hl hl-inferred" data-hl="l7-h0" title="Line 7 · Received-SPF = pass">pass</mark> (google.com: domain of info@it-beauty.net designates 163.44.185.72 as permitted sender) client-ip=<mark class="hl hl-confirmed" data-hl="l7-h1" title="Line 7 · client-ip = 163.44.185.72">163.44.185.72</mark>;</pre></div><div class="callouts"><div class="callout hl-inferred" data-hl="l7-h0"><div class="callout-head"><span class="callout-cite">Line 7 · Received-SPF = pass</span><span><span class="badge badge-inferred">INFERRED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Receiving MTA evaluated SPF as &#x27;pass&#x27;. <span class="badge badge-inferred">INFERRED</span> SPF pass only confirms the sending IP is authorised for the envelope domain—not that the message is benign.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> SPF pass does not prevent contact-form abuse or compromised legitimate servers from sending phishing.</div></div></div><div class="callout hl-confirmed" data-hl="l7-h1"><div class="callout-head"><span class="callout-cite">Line 7 · client-ip = 163.44.185.72</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> SPF check evaluated connecting client IP 163.44.185.72.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> Does not prove the IP&#x27;s reputation or who triggered the email on that server.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L8</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Authentication-Results (SPF/DKIM/DMARC)</span></div><pre class="raw-line">Authentication-Results: mx.google.com; <mark class="hl hl-confirmed" data-hl="l8-h0" title="Line 8 · Authentication-Results.spf = pass">spf=pass</mark> (google.com: domain of info@it-beauty.net designates 163.44.185.72 as permitted sender) smtp.mailfrom=info@it-beauty.net; <mark class="hl hl-inferred" data-hl="l8-h1" title="Line 8 · Authentication-Results.dmarc = pass">dmarc=pass</mark> (<mark class="hl hl-inferred" data-hl="l8-h2" title="Line 8 · dmarc.policy = p=NONE">p=NONE</mark> sp=NONE dis=NONE) header.from=it-beauty.net</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l8-h0"><div class="callout-head"><span class="callout-cite">Line 8 · Authentication-Results.spf = pass</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Authentication-Results recorded spf=pass.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> SPF checks the Return-Path server authorisation, not whether the email content is legitimate.</div></div></div><div class="callout hl-inferred" data-hl="l8-h1"><div class="callout-head"><span class="callout-cite">Line 8 · Authentication-Results.dmarc = pass</span><span><span class="badge badge-inferred">INFERRED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Authentication-Results recorded dmarc=pass. <span class="badge badge-inferred">INFERRED</span> Passing DMARC via SPF alone (with no DKIM) only confirms alignment with the From domain—not that a claimed third-party brand sent it.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> DMARC pass does not rule out phishing sent through a legitimate domain&#x27;s web form or compromised host.</div></div></div><div class="callout hl-inferred" data-hl="l8-h2"><div class="callout-head"><span class="callout-cite">Line 8 · dmarc.policy = p=NONE</span><span><span class="badge badge-inferred">INFERRED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Sender domain publishes DMARC policy p=NONE. <span class="badge badge-inferred">INFERRED</span> p=NONE is monitor-only and does not enforce rejection of unaligned mail.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Does not show whether the domain owner actively reviews DMARC reports.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L9</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">SMTP Received hop</span></div><pre class="raw-line">Received: by <mark class="hl hl-confirmed" data-hl="l9-h0" title="Line 9 · Received.by = std005.phy.lolipop.jp">std005.phy.lolipop.jp</mark> (Postfix, from <mark class="hl hl-confirmed" data-hl="l9-h1" title="Line 9 · Received.from = userid">userid</mark> 1546305) id 8B0D41C0A2625; Tue, 24 Nov 2026 12:13:12 +0900 (JST)</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l9-h0"><div class="callout-head"><span class="callout-cite">Line 9 · Received.by = std005.phy.lolipop.jp</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Mail server &#x27;std005.phy.lolipop.jp&#x27; recorded receiving this hop.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Does not show upstream activity before this server accepted the message.</div></div></div><div class="callout hl-confirmed" data-hl="l9-h1"><div class="callout-head"><span class="callout-cite">Line 9 · Received.from = userid</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Hop records sending host &#x27;userid&#x27;.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> HELO/EHLO names can be configured by the sender; trust only the receiving MTA&#x27;s recorded IP.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L10</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">To: recipient@example.com</span></div><pre class="raw-line">To: <mark class="hl hl-confirmed" data-hl="l10-h0" title="Line 10 · To = recipient@example.com">recipient@example.com</mark></pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l10-h0"><div class="callout-head"><span class="callout-cite">Line 10 · To = recipient@example.com</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> To records recipient &#x27;recipient@example.com&#x27;.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Does not show whether the recipient interacted with the message.</div></div></div></div></div>
+<div class="log-row status-suspicious"><div class="log-left"><div class="line-head"><span class="lnum">L11</span><span class="badge badge-suspicious">SUSPICIOUS</span><span class="line-summary">Subject: *ｉｔ_ＢＥＡＵＴＹ &quot;Confirm receive funds, code receipts: YE52309550</span></div><pre class="raw-line">Subject: <mark class="hl hl-suspicious" data-hl="l11-h0" title="Line 11 · Subject = *ｉｔ_ＢＥＡＵＴＹ &quot;Confirm receive funds, code receipts: YE52309550/8088705.&quot;">=?UTF-8?Q?*=EF=BD=89=EF=BD=94=5F=EF=BC=A2=EF=BC=A5=EF=BC=A1?= =?UTF-8?Q?=EF=BC=B5=EF=BC=B4=EF=BC=B9_&quot;Confirm_receive_funds?= =?UTF-8?Q?,_code_receipts:_YE52309550/8088705.&quot;?=</mark></pre></div><div class="callouts"><div class="callout hl-suspicious" data-hl="l11-h0"><div class="callout-head"><span class="callout-cite">Line 11 · Subject = *ｉｔ_ＢＥＡＵＴＹ &quot;Confirm receive funds, code receipts: YE52309550/8088705.&quot;</span><span><span class="badge badge-suspicious">SUSPICIOUS</span> <span class="badge badge-inferred">INFERRED</span></span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Subject header decodes to: &#x27;*ｉｔ_ＢＥＡＵＴＹ &quot;Confirm receive funds, code receipts: YE52309550/8088705.&quot;&#x27;. <span class="badge badge-inferred">INFERRED</span> Contains financial lure phrasing (&#x27;confirm receive funds&#x27;).</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> Subject text alone is not proof of malice without checking headers and links.</div></div></div></div></div>
+<div class="log-row status-suspicious"><div class="log-left"><div class="line-head"><span class="lnum">L12</span><span class="badge badge-suspicious">SUSPICIOUS</span><span class="line-summary">PHP script origin: 1546305:PHPMailer.php</span></div><pre class="raw-line">X-PHP-Originating-Script: <mark class="hl hl-inferred" data-hl="l12-h0" title="Line 12 · X-PHP-Originating-Script = 1546305:PHPMailer.php">1546305:PHPMailer.php</mark></pre></div><div class="callouts"><div class="callout hl-inferred" data-hl="l12-h0"><div class="callout-head"><span class="callout-cite">Line 12 · X-PHP-Originating-Script = 1546305:PHPMailer.php</span><span><span class="badge badge-inferred">INFERRED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Mail was generated by PHP script &#x27;1546305:PHPMailer.php&#x27; on the sending server. <span class="badge badge-inferred">INFERRED</span> Frequently seen in abused website contact forms.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> Does not prove whether the script was abused via a public form or compromised server-side.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L13</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Email header / continuation line</span></div><pre class="raw-line">Date: Tue, 24 Nov 2026 03:13:12 +0000</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 13: No structured fields matched; raw text preserved for analyst review.</div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L14</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">From: info@it-beauty.net</span></div><pre class="raw-line">From: =?UTF-8?B?K++9ie+9lF/vvKLvvKXvvKHvvLXvvLTvvLk=?= &lt;<mark class="hl hl-confirmed" data-hl="l14-h0" title="Line 14 · From = info@it-beauty.net">info@it-beauty.net</mark>&gt;</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l14-h0"><div class="callout-head"><span class="callout-cite">Line 14 · From = info@it-beauty.net</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Visible From header address is &#x27;info@it-beauty.net&#x27; (decoded display: &#x27;+ｉｔ_ＢＥＡＵＴＹ &lt;info@it-beauty.net&gt;&#x27;).</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> Does not prove the message was intentionally sent by that organisation or matches any brand named in the body.</div></div></div></div></div>
+<div class="log-row status-suspicious"><div class="log-left"><div class="line-head"><span class="lnum">L15</span><span class="badge badge-suspicious">SUSPICIOUS</span><span class="line-summary">Reply-To: it.beauty11@gmail.com</span></div><pre class="raw-line">Reply-To: <mark class="hl hl-suspicious" data-hl="l15-h0" title="Line 15 · Reply-To = it.beauty11@gmail.com">it.beauty11@gmail.com</mark></pre></div><div class="callouts"><div class="callout hl-suspicious" data-hl="l15-h0"><div class="callout-head"><span class="callout-cite">Line 15 · Reply-To = it.beauty11@gmail.com</span><span><span class="badge badge-suspicious">SUSPICIOUS</span> <span class="badge badge-inferred">INFERRED</span></span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Replies are directed to &#x27;it.beauty11@gmail.com&#x27;. <span class="badge badge-inferred">INFERRED</span> Reply-To domain &#x27;gmail.com&#x27; mismatches From domain &#x27;it-beauty.net&#x27;.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> A different Reply-To (such as a personal Gmail address) is common in small-business contact forms as well as phishing; verify in context.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L16</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Email header / continuation line</span></div><pre class="raw-line">Message-ID: &lt;smVfpwNM82Srw2J0mjgbB5G1chFBy5CGyLrfsAE5ZXs@it-beauty.net&gt;</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 16: No structured fields matched; raw text preserved for analyst review.</div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L17</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">X-Mailer: PHPMailer 6.5.0 (https://github.com/PHPMailer/PHPM</span></div><pre class="raw-line">X-Mailer: <mark class="hl hl-inferred" data-hl="l17-h0" title="Line 17 · X-Mailer = PHPMailer 6.5.0 (https://github.com/PHPMailer/PHPMailer)">PHPMailer 6.5.0 (https://github.com/PHPMailer/PHPMailer)</mark></pre></div><div class="callouts"><div class="callout hl-inferred" data-hl="l17-h0"><div class="callout-head"><span class="callout-cite">Line 17 · X-Mailer = PHPMailer 6.5.0 (https://github.com/PHPMailer/PHPMailer)</span><span><span class="badge badge-inferred">INFERRED</span> <span class="badge badge-confirmed">CONFIRMED</span></span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Message header identifies mailer library &#x27;PHPMailer 6.5.0 (https://github.com/PHPMailer/PHPMailer)&#x27;.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unverified">UNVERIFIED</span> X-Mailer is a client-set header and does not by itself prove malicious intent.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L18</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Email header / continuation line</span></div><pre class="raw-line">MIME-Version: 1.0</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 18: No structured fields matched; raw text preserved for analyst review.</div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L19</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Content-Type: text/plain; charset=UTF-8</span></div><pre class="raw-line">Content-Type: <mark class="hl hl-confirmed" data-hl="l19-h0" title="Line 19 · Content-Type = text/plain; charset=UTF-8">text/plain; charset=UTF-8</mark></pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l19-h0"><div class="callout-head"><span class="callout-cite">Line 19 · Content-Type = text/plain; charset=UTF-8</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Message Content-Type is &#x27;text/plain; charset=UTF-8&#x27;.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Plain-text body excludes embedded HTML forms, but can still contain malicious links.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L20</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Email header / continuation line</span></div><pre class="raw-line">Content-Transfer-Encoding: 8bit</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 20: No structured fields matched; raw text preserved for analyst review.</div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L21</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Email body line</span></div><pre class="raw-line">メッセージ本文:</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 21: No structured fields matched; raw text preserved for analyst review.</div></div></div>
+<div class="log-row status-suspicious"><div class="log-left"><div class="line-head"><span class="lnum">L22</span><span class="badge badge-suspicious">SUSPICIOUS</span><span class="line-summary">Email body line</span></div><pre class="raw-line">2026-11-23 10:13 PM / Kraken Inc. / #51063. You are an active participant in Kraken&#x27;s cryptocurrency exchange affiliate program. You have not accessed your personal affiliate account for more than 12 months. YOUR BALANCE 74,578 USDT. We asks you to withdraw your earned funds &gt;&gt;&gt; <mark class="hl hl-suspicious" data-hl="l22-h0" title="Line 22 · body.url = hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9">https://te.legra.ph/NSM-801222-10-25?riapresm9</mark></pre></div><div class="callouts"><div class="callout hl-suspicious" data-hl="l22-h0"><div class="callout-head"><span class="callout-cite">Line 22 · body.url = hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9</span><span><span class="badge badge-suspicious">SUSPICIOUS</span> <span class="badge badge-inferred">INFERRED</span></span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Body contains URL hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9 (domain: te[.]legra[.]ph). <span class="badge badge-inferred">INFERRED</span> URL domain mismatches From domain &#x27;it-beauty[.]net&#x27;.</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Without checking URLScan/VirusTotal, the destination page content and final redirect target are unverified. Never click the link.</div></div></div></div></div>
+<div class="log-row status-normal"><div class="log-left"><div class="line-head"><span class="lnum">L23</span><span class="badge badge-normal">NORMAL</span><span class="line-summary">Email body line</span></div><pre class="raw-line">--</pre></div><div class="callouts"><div class="no-callouts"><span class="badge badge-unknown">UNKNOWN</span> Line 23: No structured fields matched; raw text preserved for analyst review.</div></div></div>
+<div class="log-row status-suspicious"><div class="log-left"><div class="line-head"><span class="lnum">L24</span><span class="badge badge-suspicious">SUSPICIOUS</span><span class="line-summary">Contact-form auto-footer (possible form abuse clue)</span></div><pre class="raw-line">このメールは + i t _ B E A U T Y (<mark class="hl hl-confirmed" data-hl="l24-h0" title="Line 24 · body.url = hxxps[://]it-beauty[.]net">https://it-beauty.net</mark>) のお問い合わせフォームから送信されました</pre></div><div class="callouts"><div class="callout hl-confirmed" data-hl="l24-h0"><div class="callout-head"><span class="callout-cite">Line 24 · body.url = hxxps[://]it-beauty[.]net</span><span><span class="badge badge-confirmed">CONFIRMED</span> </span></div><div class="callout-body"><div class="callout-row"><span class="callout-k">Proves:</span><span class="badge badge-confirmed">CONFIRMED</span> Body contains URL hxxps[://]it-beauty[.]net (domain: it-beauty[.]net).</div><div class="callout-row"><span class="callout-k">Can't prove:</span><span class="badge badge-unknown">UNKNOWN</span> Without checking URLScan/VirusTotal, the destination page content and final redirect target are unverified. Never click the link.</div></div></div></div></div></div>
+  </div>
+
+  
+  <div class="card">
+    <h2>Phishing Triage Assistant · Alignment, IOCs &amp; Verdict</h2>
+    <div class="safe-rule"><strong>Rule:</strong> Only uses data inside this <code>.eml</code>. Never fetches URLs live. All IOCs are defanged; lookup buttons open URLScan / VirusTotal manually only when you click them.</div>
+
+    <div class="verdict-banner v-suspicious">
+      <div class="verdict-top">
+        <span class="badge badge-inferred">INFERRED</span>
+        <span class="verdict-title">Verdict: SUSPICIOUS</span>
+        <span class="chip chip-gold">MITRE: T1566.002 · Phishing: Spearphishing Link</span>
+      </div>
+      <div style="font-size:13.5px;margin-bottom:6px"><strong>Escalation:</strong> Recommend escalating for Tier-2 / URLScan &amp; VirusTotal verification</div>
+      <div style="font-size:13px;color:#d4d4dc;margin-bottom:6px"><span class="badge badge-inferred">INFERRED</span> Multiple phishing/contact-form abuse indicators align in this sample; <span class="badge badge-unverified">UNVERIFIED</span> confirm the defanged URL/hash in URLScan &amp; VirusTotal before upgrading to MALICIOUS.</div>
+      <div style="font-size:12.5px;color:var(--dim)"><strong>Cited evidence lines:</strong> L15 Reply-To domain mismatch (it.beauty11@gmail.com); Headers: DKIM signature absent; L8 DMARC p=NONE (monitor-only); L22 external URL (hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9); L22 flagged domain (te[.]legra[.]ph); L12 X-PHP-Originating-Script (1546305:PHPMailer.php); L24 contact-form footer; L11 lure wording (&#x27;confirm receive funds&#x27;)</div>
+    </div>
+
+    <div class="triage-step" style="margin-bottom:12px">
+      <h3>1 · Sender Alignment Check (From vs Return-Path · Reply-To · DKIM d=)</h3>
+      <div style="overflow-x:auto">
+        <table class="align-table">
+          <thead><tr><th>Header</th><th>Domain (defanged)</th><th>Line</th><th>Alignment</th><th>Detail</th></tr></thead>
+          <tbody>
+      <tr>
+        <td><code>From</code> (baseline)</td>
+        <td><code>it-beauty[.]net</code></td>
+        <td>L14</td>
+        <td><span class="badge badge-confirmed">BASELINE</span></td>
+        <td class="dim">info@it-beauty.net</td>
+      </tr>
+      <tr>
+        <td><code>Return-Path</code></td>
+        <td><code>it-beauty[.]net</code></td>
+        <td>L5</td>
+        <td><span class="badge badge-confirmed">ALIGNED</span></td>
+        <td class="dim">Matches From domain</td>
+      </tr>
+      <tr>
+        <td><code>Reply-To</code></td>
+        <td><code>gmail[.]com</code></td>
+        <td>L15</td>
+        <td><span class="badge badge-suspicious">MISMATCH</span></td>
+        <td class="dim">Differs from From (it-beauty[.]net)</td>
+      </tr>
+      <tr>
+        <td><code>DKIM d=</code></td>
+        <td><code>ABSENT</code></td>
+        <td>—</td>
+        <td><span class="badge badge-unknown">ABSENT</span></td>
+        <td class="dim">Not present in headers</td>
+      </tr>
+    </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="triage-step" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <h3 style="margin:0">2 · Extracted IOCs (Defanged) &amp; Manual Lookups</h3>
+        <button class="copy-btn" style="padding:3px 10px;font-size:11px" onclick="copyTextById('all-iocs-raw',this)">Copy all IOCs</button>
+      </div>
+      <pre id="all-iocs-raw" style="display:none">URL (L22): hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9
+URL (L24): hxxps[://]it-beauty[.]net
+IP (L6): 163[.]44[.]185[.]72
+Domain (L5,L14,L24, Return-Path/From/Body URL): it-beauty[.]net
+Domain (L15, Reply-To): gmail[.]com
+Domain (L6, Received.from): std005[.]phy[.]lolipop[.]jp
+Domain (L22, Body URL): te[.]legra[.]ph</pre>
+      <div style="overflow-x:auto">
+        <table class="ioc-table">
+          <thead><tr><th>Type</th><th>Defanged IOC</th><th>Line</th><th>Copy / Manual Lookup</th></tr></thead>
+          <tbody><tr><td><span class="badge badge-suspicious">URL</span></td><td><code id="ioc-1">hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9</code></td><td>L22</td><td class="ioc-actions"><button class="copy-btn" style="padding:2px 9px;font-size:11px" onclick="copyTextById('ioc-1',this)">Copy</button><a class="lookup-link" href="https://urlscan.io/search/#te.legra.ph" target="_blank" rel="noopener noreferrer">URLScan ↗</a><a class="lookup-link" href="https://www.virustotal.com/gui/search/https%3A%2F%2Fte.legra.ph%2FNSM-801222-10-25%3Friapresm9" target="_blank" rel="noopener noreferrer">VirusTotal ↗</a></td></tr><tr><td><span class="badge badge-suspicious">URL</span></td><td><code id="ioc-2">hxxps[://]it-beauty[.]net</code></td><td>L24</td><td class="ioc-actions"><button class="copy-btn" style="padding:2px 9px;font-size:11px" onclick="copyTextById('ioc-2',this)">Copy</button><a class="lookup-link" href="https://urlscan.io/search/#it-beauty.net" target="_blank" rel="noopener noreferrer">URLScan ↗</a><a class="lookup-link" href="https://www.virustotal.com/gui/search/https%3A%2F%2Fit-beauty.net" target="_blank" rel="noopener noreferrer">VirusTotal ↗</a></td></tr><tr><td><span class="badge badge-confirmed">IP</span></td><td><code id="ioc-3">163[.]44[.]185[.]72</code></td><td>L6</td><td class="ioc-actions"><button class="copy-btn" style="padding:2px 9px;font-size:11px" onclick="copyTextById('ioc-3',this)">Copy</button><a class="lookup-link" href="https://urlscan.io/ip/163.44.185.72" target="_blank" rel="noopener noreferrer">URLScan ↗</a><a class="lookup-link" href="https://www.virustotal.com/gui/ip-address/163.44.185.72" target="_blank" rel="noopener noreferrer">VirusTotal ↗</a></td></tr><tr><td><span class="badge badge-inferred">DOMAIN</span></td><td><code id="ioc-4">it-beauty[.]net</code> <span class="dim" style="font-size:11.5px">(Return-Path, From, Body URL)</span></td><td>L5,L14,L24</td><td class="ioc-actions"><button class="copy-btn" style="padding:2px 9px;font-size:11px" onclick="copyTextById('ioc-4',this)">Copy</button><a class="lookup-link" href="https://urlscan.io/search/#domain:it-beauty.net" target="_blank" rel="noopener noreferrer">URLScan ↗</a><a class="lookup-link" href="https://www.virustotal.com/gui/domain/it-beauty.net" target="_blank" rel="noopener noreferrer">VirusTotal ↗</a></td></tr><tr><td><span class="badge badge-inferred">DOMAIN</span></td><td><code id="ioc-5">gmail[.]com</code> <span class="dim" style="font-size:11.5px">(Reply-To)</span></td><td>L15</td><td class="ioc-actions"><button class="copy-btn" style="padding:2px 9px;font-size:11px" onclick="copyTextById('ioc-5',this)">Copy</button><a class="lookup-link" href="https://urlscan.io/search/#domain:gmail.com" target="_blank" rel="noopener noreferrer">URLScan ↗</a><a class="lookup-link" href="https://www.virustotal.com/gui/domain/gmail.com" target="_blank" rel="noopener noreferrer">VirusTotal ↗</a></td></tr><tr><td><span class="badge badge-inferred">DOMAIN</span></td><td><code id="ioc-6">std005[.]phy[.]lolipop[.]jp</code> <span class="dim" style="font-size:11.5px">(Received.from)</span></td><td>L6</td><td class="ioc-actions"><button class="copy-btn" style="padding:2px 9px;font-size:11px" onclick="copyTextById('ioc-6',this)">Copy</button><a class="lookup-link" href="https://urlscan.io/search/#domain:std005.phy.lolipop.jp" target="_blank" rel="noopener noreferrer">URLScan ↗</a><a class="lookup-link" href="https://www.virustotal.com/gui/domain/std005.phy.lolipop.jp" target="_blank" rel="noopener noreferrer">VirusTotal ↗</a></td></tr><tr><td><span class="badge badge-inferred">DOMAIN</span></td><td><code id="ioc-7">te[.]legra[.]ph</code> <span class="dim" style="font-size:11.5px">(Body URL)</span></td><td>L22</td><td class="ioc-actions"><button class="copy-btn" style="padding:2px 9px;font-size:11px" onclick="copyTextById('ioc-7',this)">Copy</button><a class="lookup-link" href="https://urlscan.io/search/#domain:te.legra.ph" target="_blank" rel="noopener noreferrer">URLScan ↗</a><a class="lookup-link" href="https://www.virustotal.com/gui/domain/te.legra.ph" target="_blank" rel="noopener noreferrer">VirusTotal ↗</a></td></tr><tr><td><span class="badge badge-confirmed">ATTACH</span></td><td colspan="3" class="dim">None observed in this .eml (Content-Type: <code>text/plain; charset=UTF-8</code>)</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="triage-grid">
+      <div class="triage-step">
+        <h3>Lookalike / High-Risk Domain Flags</h3>
+        <ul><li><span class="badge badge-inferred">INFERRED</span> Line 22 · te[.]legra[.]ph: Public paste/redirect hosting domain frequently abused in phishing</li></ul>
+      </div>
+      <div class="triage-step">
+        <h3>Urgency &amp; Credential-Lure Wording</h3>
+        <ul><li><span class="badge badge-inferred">INFERRED</span> Line 11 · &quot;confirm receive funds&quot; (financial lure)</li><li><span class="badge badge-inferred">INFERRED</span> Line 11 · &quot;receive funds&quot; (financial lure)</li><li><span class="badge badge-inferred">INFERRED</span> Line 11 · &quot;code receipts&quot; (transaction lure)</li><li><span class="badge badge-inferred">INFERRED</span> Line 22 · &quot;withdraw your earned funds&quot; (financial urgency lure)</li><li><span class="badge badge-inferred">INFERRED</span> Line 22 · &quot;withdraw&quot; (financial action lure)</li><li><span class="badge badge-inferred">INFERRED</span> Line 22 · &quot;earned funds&quot; (financial lure)</li><li><span class="badge badge-inferred">INFERRED</span> Line 22 · &quot;usdt&quot; (cryptocurrency lure)</li><li><span class="badge badge-inferred">INFERRED</span> Line 22 · &quot;cryptocurrency&quot; (cryptocurrency lure)</li><li><span class="badge badge-inferred">INFERRED</span> Line 22 · &quot;more than 12 months&quot; (inactivity urgency lure)</li></ul>
+      </div>
+    </div>
+
+    <div class="next-steps">
+      <h3>Recommended Next Steps (Advisory — Analyst Decides)</h3>
+      <ul>
+        <li>Verify the defanged URLs, domains, and sending IP in <strong>URLScan</strong> and <strong>VirusTotal</strong> using the manual lookup links above before finalising the verdict.</li>
+        <li>If confirmed phishing, consider advising the recipient not to reply or interact with the message, and check whether other mailboxes received the same sender or URL.</li>
+        <li>If confirmed abusive, consider recommending sender/domain filtering review to the email administrator (noting that this sender may be an abused legitimate website contact form).</li>
+      </ul>
+    </div>
+
+    <div class="md-bar">
+      <span class="dim" style="font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.1em">Copyable Markdown Write-Up (CV / Ticket Ready)</span>
+      <button class="copy-btn" onclick="copyTextById('md-writeup',this)">Copy Markdown</button>
+    </div>
+    <pre class="md-out" id="md-writeup"># Phishing Triage Write-Up (Evidence-Backed)
+
+## Verdict &amp; MITRE ATT&amp;CK
+- [INFERRED] **Verdict:** `SUSPICIOUS` — Recommend escalating for Tier-2 / URLScan &amp; VirusTotal verification
+- [INFERRED] **MITRE ATT&amp;CK:** `T1566.002` (Phishing: Spearphishing Link) — basis: body URL on L22 with no attachment
+- [CONFIRMED] **Evidence cited:** L15 Reply-To domain mismatch (it.beauty11@gmail.com); Headers: DKIM signature absent; L8 DMARC p=NONE (monitor-only); L22 external URL (hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9); L22 flagged domain (te[.]legra[.]ph); L12 X-PHP-Originating-Script (1546305:PHPMailer.php); L24 contact-form footer; L11 lure wording (&#x27;confirm receive funds&#x27;)
+
+## Plain-English Summary (2 Lines)
+1. [CONFIRMED] An email from `info@it-beauty.net` (sending IP `163[.]44[.]185[.]72`, L6) passed SPF (`pass`) and DMARC (`pass`) with DKIM `absent`.
+2. [INFERRED] Alignment and content clues (L15 Reply-To domain mismatch (it.beauty11@gmail.com); Headers: DKIM signature absent; L8 DMARC p=NONE (monitor-only); L22 external URL (hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9); L22 flagged domain (te[.]legra[.]ph); L12 X-PHP-Originating-Script (1546305:PHPMailer.php); L24 contact-form footer; L11 lure wording (&#x27;confirm receive funds&#x27;)) indicate likely phishing; [UNVERIFIED] verify the defanged IOCs in URLScan/VirusTotal before finalising.
+
+## 1. Sender Alignment Check
+- [CONFIRMED] **From (baseline):** `it-beauty[.]net` (L14)
+- [CONFIRMED] **Return-Path:** `it-beauty[.]net` (L5) — Matches From domain
+- [CONFIRMED] **Reply-To:** `gmail[.]com` (L15) — Differs from From (it-beauty[.]net)
+- [CONFIRMED] **DKIM d=:** `ABSENT` (L?) — Not present in headers
+
+## 2. Extracted IOCs (Defanged — Never Click)
+- [CONFIRMED] `URL (L22): hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9`
+- [CONFIRMED] `URL (L24): hxxps[://]it-beauty[.]net`
+- [CONFIRMED] `IP (L6): 163[.]44[.]185[.]72`
+- [CONFIRMED] `Domain (L5,L14,L24, Return-Path/From/Body URL): it-beauty[.]net`
+- [CONFIRMED] `Domain (L15, Reply-To): gmail[.]com`
+- [CONFIRMED] `Domain (L6, Received.from): std005[.]phy[.]lolipop[.]jp`
+- [CONFIRMED] `Domain (L22, Body URL): te[.]legra[.]ph`
+
+## 3. Recommended Next Steps (Advisory)
+- Verify defanged URLs, domains, and IPs in URLScan and VirusTotal (manual lookup only).
+- Consider notifying the recipient not to interact with the email if confirmed malicious.
+- Consider reviewing sender/domain filtering options with email administrators if confirmed abusive.</pre>
+  </div>
+
+
+  <div class="card">
+    <h2>What this can't prove</h2>
+    <ul class="cant-list"><li class="cant-item"><strong>Who was physically at the keyboard:</strong> <span class="badge badge-unknown">UNKNOWN</span> A username or valid credential in a log proves which account was used, not which human operated it.</li>
+<li class="cant-item"><strong>How credentials were obtained:</strong> <span class="badge badge-unknown">UNKNOWN</span> These log lines cannot show whether a password, key, or token was entered normally, reused, phished, or stolen.</li>
+<li class="cant-item"><strong>Intent or business authorization:</strong> <span class="badge badge-unverified">UNVERIFIED</span> Failed logins, NTLM use, or elevated commands can be caused by mistyped passwords, legacy scripts, or approved admin work as well as unauthorized activity.</li>
+<li class="cant-item"><strong>What happened before or after these lines:</strong> <span class="badge badge-unknown">UNKNOWN</span> This file only reflects what this sensor saw during these lines; it cannot show files accessed, commands run inside a session, or activity on other hosts.</li>
+<li class="cant-item"><strong>What the external link hosts (until checked safely):</strong> <span class="badge badge-unknown">UNKNOWN</span> Raw email headers and body show the URL string only; the live landing page, redirects, and reputation must be checked in URLScan and VirusTotal without clicking.</li>
+<li class="cant-item"><strong>That SPF/DMARC pass equals a legitimate email:</strong> <span class="badge badge-unverified">UNVERIFIED</span> SPF and DMARC pass only prove the From domain&#x27;s authorised server sent the message—abused web contact forms and compromised mailboxes also pass SPF/DMARC.</li></ul>
+  </div>
+
+  <p class="footer-note">Generated read-only from the input log. No containment actions are prescribed; verify all inferred and unverified items against corroborating logs.</p>
+</main>
+<script>
+function filterLines(kind, btn){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.log-row').forEach(row=>{
+    if(kind==='all'){row.classList.remove('hidden');return;}
+    const match=row.classList.contains('status-'+kind);
+    row.classList.toggle('hidden',!match);
+  });
+}
+function focusToken(id){
+  document.querySelectorAll('.focused').forEach(el=>el.classList.remove('focused'));
+  if(!id) return;
+  document.querySelectorAll('[data-hl="'+id+'"]').forEach(el=>el.classList.add('focused'));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-hl]');
+  if(t){focusToken(t.getAttribute('data-hl'));}
+});
+function copyTextById(id, btn){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const txt=el.innerText||el.textContent||'';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>{const orig=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=orig,1500);});
+  }
+}
+</script>
+</body>
+</html>

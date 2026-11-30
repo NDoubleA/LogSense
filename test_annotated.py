@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Verification tests for Evidence Explainer's Annotated View mode.
+
+Checks:
+1. Existing default mode (fill.py example.json) produces byte-identical output to examples/windows-4624-type3.html.
+2. Annotated mode works on:
+   - Linux auth.log (multi-line mixed normal + suspicious)
+   - Existing example.json (Windows 4624 via RAW_JSON)
+   - AWS CloudTrail JSONL
+   - Entra ID sign-in JSONL
+   - Firewall key=value log
+3. Output HTML is self-contained (no external CDN/script/link tags), has no leftover {{PLACEHOLDERS}},
+   shows raw lines with line numbers, has green/amber/red highlights and normal/suspicious markers,
+   includes exact Line N · field = value callouts, inline SVG flow diagram, 2-line Plain-English impact,
+   "What this can't prove" section, and ZERO containment directives.
+4. Input log files are never modified (read-only).
+"""
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FILL_PY = os.path.join(HERE, "fill.py")
+ANNOTATE_PY = os.path.join(HERE, "annotate.py")
+
+CONTAINMENT_TERMS = [
+    "block the ip",
+    "block ip",
+    "isolate host",
+    "isolate the host",
+    "reset password",
+    "reset the password",
+    "disable account",
+    "disable the account",
+    "quarantine",
+    "revoke token",
+    "revoke session",
+    "kill process",
+]
+
+
+def sha256(path: str) -> str:
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def run_cmd(args):
+    res = subprocess.run([sys.executable] + args, capture_output=True, text=True)
+    assert res.returncode == 0, f"Command failed: {args}\nSTDOUT: {res.stdout}\nSTDERR: {res.stderr}"
+    return res
+
+
+def assert_common_html_invariants(html_text: str, label: str) -> None:
+    # No leftover placeholders
+    leftovers = re.findall(r"\{\{[A-Z0-9_]+\}\}", html_text)
+    assert not leftovers, f"[{label}] Leftover placeholders: {leftovers}"
+
+    # Self-contained: no external scripts/stylesheets, and no clickable links except safe manual URLScan/VirusTotal lookups
+    assert not re.search(r'<script[^>]+src=["\']https?://', html_text, re.IGNORECASE), (
+        f"[{label}] External script found in self-contained HTML"
+    )
+    assert not re.search(r'<link[^>]+href=["\']https?://', html_text, re.IGNORECASE), (
+        f"[{label}] External stylesheet found in self-contained HTML"
+    )
+    for href in re.findall(r'<a[^>]+href=["\'](https?://[^"\']+)["\']', html_text, re.IGNORECASE):
+        assert href.startswith(("https://urlscan.io/", "https://www.virustotal.com/")), (
+            f"[{label}] Unsafe clickable external link found in HTML: {href}"
+        )
+
+    # Required sections
+    assert "Plain-English impact" in html_text, f"[{label}] Missing Plain-English impact section"
+    assert "What this can't prove" in html_text, f"[{label}] Missing 'What this can't prove' section"
+    assert "<svg " in html_text and "</svg>" in html_text, f"[{label}] Missing inline SVG flow diagram"
+
+    # Exactly 2 impact lines
+    impact_lines = re.findall(r'class="impact-line"', html_text)
+    assert len(impact_lines) == 2, f"[{label}] Expected 2 Plain-English impact lines, got {len(impact_lines)}"
+
+    # Evidence labels present
+    assert "badge-confirmed" in html_text, f"[{label}] Missing CONFIRMED badge"
+    assert "badge-inferred" in html_text or "badge-unverified" in html_text, f"[{label}] Missing INFERRED/UNVERIFIED badge"
+
+    # Exact citation format in callouts
+    assert re.search(r"Line \d+ · [^=]+ = ", html_text), f"[{label}] Missing 'Line N · field = value' callout citation"
+
+    # No containment directives
+    lower = html_text.lower()
+    for term in CONTAINMENT_TERMS:
+        assert term not in lower, f"[{label}] Containment directive found: {term!r}"
+
+
+def test_default_mode_unchanged(tmp: str) -> None:
+    out_default = os.path.join(tmp, "default-4624.html")
+    run_cmd([FILL_PY, os.path.join(HERE, "example.json"), out_default])
+    existing = os.path.join(HERE, "examples", "windows-4624-type3.html")
+    assert open(out_default, encoding="utf-8").read() == open(existing, encoding="utf-8").read(), (
+        "Default fill.py output changed compared to examples/windows-4624-type3.html!"
+    )
+    print("PASS: default fill.py mode unchanged")
+
+
+def test_sample_auth_log(tmp: str) -> None:
+    sample_log = os.path.join(HERE, "examples", "sample-auth.log")
+    before_hash = sha256(sample_log)
+    out_html = os.path.join(tmp, "auth-annotated.html")
+    run_cmd([FILL_PY, "--mode", "annotated", sample_log, out_html])
+    assert sha256(sample_log) == before_hash, "Input log file was modified!"
+
+    text = open(out_html, encoding="utf-8").read()
+    assert_common_html_invariants(text, "sample-auth.log")
+    # Line numbers L1..L8
+    for n in range(1, 9):
+        assert f">L{n}<" in text, f"Missing line number L{n}"
+    # Normal AND suspicious lines both marked
+    assert "status-normal" in text and "status-suspicious" in text
+    # All 3 highlight classes present (green=confirmed, amber=inferred, red=suspicious)
+    assert "hl-confirmed" in text and "hl-inferred" in text and "hl-suspicious" in text
+    # Exact values from log present
+    assert "198.51.100.44" in text and "10.20.4.12" in text and "j.okafor" in text and "m.chen" in text
+    print("PASS: Linux auth.log annotated view")
+
+
+def test_windows_example_json(tmp: str) -> None:
+    ex_json = os.path.join(HERE, "example.json")
+    out_html = os.path.join(tmp, "win-annotated.html")
+    run_cmd([ANNOTATE_PY, ex_json, out_html])
+    text = open(out_html, encoding="utf-8").read()
+    assert_common_html_invariants(text, "example.json")
+    assert "FS01.corp.example.local" in text
+    assert "10.20.4.37" in text
+    assert "WorkstationName" in text
+    assert "ProcessName" in text
+    print("PASS: Windows Security example.json annotated view")
+
+
+def test_cloudtrail_entra_firewall(tmp: str) -> None:
+    # CloudTrail JSONL
+    ct_log = os.path.join(tmp, "cloudtrail.jsonl")
+    with open(ct_log, "w", encoding="utf-8") as f:
+        f.write('{"eventName":"GetCallerIdentity","sourceIPAddress":"203.0.113.10","eventSource":"sts.amazonaws.com","userIdentity":{"userName":"ci-bot"}}\n')
+        f.write('{"eventName":"ListSecrets","sourceIPAddress":"203.0.113.10","eventSource":"secretsmanager.amazonaws.com","userIdentity":{"userName":"ci-bot"},"errorCode":"AccessDenied"}\n')
+    ct_out = os.path.join(tmp, "ct.html")
+    run_cmd([FILL_PY, "--annotated", ct_log, ct_out])
+    assert_common_html_invariants(open(ct_out, encoding="utf-8").read(), "cloudtrail")
+
+    # Entra ID JSONL
+    entra_log = os.path.join(tmp, "entra.jsonl")
+    with open(entra_log, "w", encoding="utf-8") as f:
+        f.write('{"userPrincipalName":"a.patel@example.local","ipAddress":"192.0.2.55","appDisplayName":"Microsoft 365","resultType":"50126","conditionalAccessStatus":"notApplied"}\n')
+        f.write('{"userPrincipalName":"a.patel@example.local","ipAddress":"192.0.2.55","appDisplayName":"Microsoft 365","resultType":"0","conditionalAccessStatus":"success"}\n')
+    entra_out = os.path.join(tmp, "entra.html")
+    run_cmd([ANNOTATE_PY, entra_log, entra_out])
+    assert_common_html_invariants(open(entra_out, encoding="utf-8").read(), "entra")
+
+    # Firewall key=value
+    fw_log = os.path.join(tmp, "fw.log")
+    with open(fw_log, "w", encoding="utf-8") as f:
+        f.write("2026-10-21T14:00:00Z action=allow src=10.20.1.5 dst=10.20.2.8 dpt=443 proto=TCP\n")
+        f.write("2026-10-21T14:01:00Z action=deny src=10.20.1.5 dst=10.20.2.9 dpt=445 proto=TCP\n")
+    fw_out = os.path.join(tmp, "fw.html")
+    run_cmd([ANNOTATE_PY, fw_log, fw_out])
+    assert_common_html_invariants(open(fw_out, encoding="utf-8").read(), "firewall")
+    print("PASS: CloudTrail, Entra ID, and Firewall annotated views")
+
+
+def test_phishing_email_eml(tmp: str) -> None:
+    eml_path = os.path.join(HERE, "examples", "sample-phish-email.eml")
+    before_hash = sha256(eml_path)
+    out_html = os.path.join(tmp, "phish-annotated.html")
+    run_cmd([FILL_PY, "--mode", "annotated", eml_path, out_html])
+    assert sha256(eml_path) == before_hash, "Input .eml file was modified!"
+
+    text = open(out_html, encoding="utf-8").read()
+    assert_common_html_invariants(text, "sample-phish-email.eml")
+    # 1. Sender alignment check
+    assert "Sender Alignment Check" in text
+    assert "DKIM d=" in text and "MISMATCH" in text and "ABSENT" in text
+    # 2. Defanged IOCs + manual URLScan/VirusTotal lookups
+    assert "hxxps[://]te[.]legra[.]ph/NSM-801222-10-25?riapresm9" in text
+    assert "163[.]44[.]185[.]72" in text
+    assert "https://urlscan.io/" in text and "https://www.virustotal.com/" in text
+    assert "Copy all IOCs" in text
+    # 3. Verdict + MITRE + cited evidence lines
+    assert "Verdict: SUSPICIOUS" in text
+    assert "T1566.002" in text
+    assert "Cited evidence lines:" in text
+    # Nice-to-haves
+    assert "Lookalike / High-Risk Domain Flags" in text
+    assert "Urgency &amp; Credential-Lure Wording" in text
+    assert "Recommended Next Steps (Advisory" in text
+    assert "Copy Markdown" in text
+
+    # Quick check of lookalike detector on paypa1.com and punycode
+    sys.path.insert(0, HERE)
+    from email_parser import detect_lookalike_domain
+    assert detect_lookalike_domain("paypa1.com") is not None
+    assert detect_lookalike_domain("xn--pypal-4ve.com") is not None
+    print("PASS: Phishing email (.eml) alignment, IOCs, verdict, lookalikes & advisory next steps")
+
+
+def main() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        test_default_mode_unchanged(tmp)
+        test_sample_auth_log(tmp)
+        test_windows_example_json(tmp)
+        test_cloudtrail_entra_firewall(tmp)
+        test_phishing_email_eml(tmp)
+    print("ALL TESTS PASSED")
+
+
+if __name__ == "__main__":
+    main()

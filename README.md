@@ -53,6 +53,30 @@ python3 fill.py --overwrite example.json output.html
 
 A generated sample is available at `examples/windows-4624-type3.html`.
 
+### Annotated View Mode (Read-Only HTML)
+
+Generate a self-contained, offline-ready annotated HTML page directly from a raw log file (Linux `auth.log`/`sshd`/`sudo`, Windows Security/Sysmon key=value, AWS CloudTrail JSON/JSONL, Entra ID JSON/JSONL, firewall key=value, raw email headers/body `.eml` from Gmail "Show original" / Outlook "View message source", or an existing `values.json`):
+
+```bash
+python3 fill.py --mode annotated examples/sample-auth.log output-annotated.html
+```
+
+Or run `annotate.py` directly (supports `--overwrite` / `-f`):
+
+```bash
+python3 annotate.py examples/sample-auth.log output-annotated.html
+```
+
+Each annotated page includes:
+- Numbered raw log lines with normal vs suspicious line markers and filter controls
+- Colour-coded field highlights (green = `CONFIRMED`, amber = `INFERRED`, red = suspicious)
+- Side-by-side callout boxes citing `Line N · field = value`, what the field proves, and what it cannot prove
+- An inline SVG flow diagram built strictly from log fields
+- A 2-line Plain-English impact box for non-technical staff (no containment directives)
+- A dedicated "What this can't prove" section
+
+A generated sample is available at `examples/sample-auth-annotated.html`.
+
 ## Limits
 
 - Works on one event at a time.

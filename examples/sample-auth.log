@@ -1,0 +1,8 @@
+Oct 21 14:10:02 app01 sshd[4102]: Accepted publickey for m.chen from 10.20.4.12 port 51204 ssh2
+Oct 21 14:10:02 app01 pam_unix(sshd:session): session opened for user m.chen(uid=1004) by (uid=0)
+Oct 21 14:28:11 app01 sshd[4290]: Invalid user admin from 198.51.100.44 port 58912
+Oct 21 14:28:13 app01 sshd[4290]: Failed password for invalid user admin from 198.51.100.44 port 58912 ssh2
+Oct 21 14:28:19 app01 sshd[4294]: Failed password for j.okafor from 198.51.100.44 port 58940 ssh2
+Oct 21 14:28:27 app01 sshd[4299]: Accepted password for j.okafor from 198.51.100.44 port 58951 ssh2
+Oct 21 14:29:04 app01 sudo: j.okafor : TTY=pts/1 ; PWD=/home/j.okafor ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Oct 21 14:35:00 app01 pam_unix(sshd:session): session closed for user m.chen
