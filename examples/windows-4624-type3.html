@@ -49,6 +49,13 @@ main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
 .pivot-pre code{background:transparent;border:none;padding:0;font:inherit}
 .copy-btn{font:600 11.5px 'JetBrains Mono',monospace;color:var(--text);background:#18181f;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
 .copy-btn:hover{border-color:#e8e8ec}
+/* Collapsed <details> sections (8-11) */
+.collapse-card{padding:16px 20px}
+.collapse-summary{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;user-select:none}
+.collapse-summary::-webkit-details-marker{display:none}
+.collapse-summary::before{content:"▸";color:var(--text);font-size:13px}
+.collapse-card[open] .collapse-summary::before{content:"▾"}
+.collapse-card[open] .collapse-summary{margin-bottom:14px;color:var(--text)}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
 h1{font-weight:800;font-size:2.6rem;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.15}
 .lede{color:var(--dim);font-size:1.05rem;max-width:760px;margin:0}
@@ -215,11 +222,11 @@ SecurityEvent
 | where TargetUserName =~ &quot;j.okafor&quot;
 | summarize count() by EventID, Computer, IpAddress</code></pre><div class="pivot-qbar"><span class="sum-k">Splunk (SPL)</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-spl-2',this)">Copy Splunk</button></div><pre class="pivot-pre" id="piv-spl-2"><code>index=* user=&quot;j.okafor&quot; OR TargetUserName=&quot;j.okafor&quot;
 | stats count by sourcetype, host, EventCode</code></pre></div></div></section>
+<details class="card collapse-card" id="section-raw"><summary class="collapse-summary">Raw log (click to expand)</summary><pre class="raw" id="raw"><code>2026-10-21T14:32:07.512Z  Computer=FS01.corp.example.local  Channel=Security  Provider=Microsoft-Windows-Security-Auditing  EventID=4624  SubjectUserSid=S-1-0-0  SubjectUserName=-  SubjectDomainName=-  SubjectLogonId=0x0  TargetUserSid=S-1-5-21-3623811015-3361044348-30300820-1107  TargetUserName=j.okafor  TargetDomainName=CORP  TargetLogonId=0x5A3F21C  LogonType=3  LogonProcessName=NtLmSsp  AuthenticationPackageName=NTLM  WorkstationName=WS-0147  LogonGuid={00000000-0000-0000-0000-000000000000}  TransmittedServices=-  LmPackageName=NTLM V2  KeyLength=128  ProcessId=0x0  ProcessName=-  IpAddress=10.20.4.37  IpPort=51544  ImpersonationLevel=%%1833  ElevatedToken=%%1843</code></pre></details>
 <div class="eyebrow">Evidence · Windows Security · 4624 type 3</div>
 <h1>4624 · Network logon over NTLM</h1>
 <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> File server FS01 says: <b>the domain account CORP\j.okafor logged on to me over the network</b> from 10.20.4.37 (calling itself WS-0147), using NTLM rather than Kerberos, at 14:32:07 UTC. <span class="badge badge-unknown">UNKNOWN</span> Who was behind it, how the password got there and what happened next all need other logs.</p>
 <div class="meta"><span class="chip">Sensor: FS01 Security log (LSASS · Audit Logon)</span><span class="chip">Boundary: network → FS01 (SMB 445)</span><span class="chip" style="color:#8b8b96;border-color:#3a3a44">Example data: made-up hosts &amp; names</span></div>
-<div class="raw" id="raw"></div>
 
 <div class="card" id="challenge-card"><h2>Analyst challenge · 4 questions before you scroll</h2>
 <div class="legend" style="margin-top:0;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
@@ -314,11 +321,9 @@ const CTX={"n": {"title": "Reads as: ordinary file-share access", "setup": "Same
 const QUIZ=[{"q": "Does this line prove j.okafor's password was guessed?", "a": "<span class=\"badge badge-confirmed\">CONFIRMED<\/span> <b>No.<\/b> 4624 is a <i>success<\/i>. It says a working credential was presented, not how it was obtained. To argue guessing you'd need a run of 4625 / 4771 / 4776 failures before it. A stolen hash (pass-the-hash) would also produce a successful NTLM logon with no failures at all."}, {"q": "Can you tell from this line which files she opened or what she ran on FS01?", "a": "<span class=\"badge badge-confirmed\">CONFIRMED<\/span> <b>No.<\/b> The line only marks the start of a session. Pivot on <code>TargetLogonId 0x5A3F21C<\/code> to 5140/5145 (share/file access, if Object Access auditing is enabled), 4688 or Sysmon 1 (processes), and 4672 (admin privileges)."}, {"q": "Why is NTLM instead of Kerberos a clue, and what's the first <i>innocent<\/i> explanation to check?", "a": "<span class=\"badge badge-inferred\">INFERRED<\/span> In a domain, Negotiate prefers Kerberos, so NTLM means Kerberos couldn't be used. The most common innocent reason is that the share was reached by <b>IP address<\/b> (Kerberos needs a service principal name that matches a host name), or the SPN is missing. Only once that's ruled out should you lean towards forced NTLM / pass-the-hash."}];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function copyTextById(id,btn){const el=document.getElementById(id);if(!el)return;const t=el.innerText||el.textContent||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500);});}}
-function showRaw(tok){const r=document.getElementById('raw');if(!tok){r.innerHTML=esc(RAW);return}
- const i=RAW.indexOf(tok);r.innerHTML=i<0?esc(RAW):esc(RAW.slice(0,i))+'<mark>'+esc(tok)+'</mark>'+esc(RAW.slice(i+tok.length))}
+function showRaw(){/* server-rendered & escaped in Section 8 */}
 function pick(i){const f=FIELDS[i];document.querySelectorAll('.fchip').forEach((c,j)=>c.classList.toggle('on',j===i));
- document.getElementById('fpanel').innerHTML=`<div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div><dl><dt>Meaning</dt><dd>${f.meaning}</dd><dt>Why it matters</dt><dd>${f.why}</dd></dl>`;
- showRaw(f.tok||(f.k+'='+f.v))}
+ document.getElementById('fpanel').innerHTML=`<div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div><dl><dt>Meaning</dt><dd>${f.meaning}</dd><dt>Why it matters</dt><dd>${f.why}</dd></dl>`;}
 document.getElementById('fields').innerHTML=FIELDS.map((f,i)=>`<button class="fchip ${f.kind||''}" onclick="pick(${i})"><b>${esc(f.k)}</b> ${esc(f.v.length>22?f.v.slice(0,20)+'…':f.v)}</button>`).join('');
 if(document.getElementById('challenge') && Array.isArray(CHALLENGE) && CHALLENGE.length){
  document.getElementById('challenge').innerHTML=CHALLENGE.map((c,i)=>`<div class="q" id="c${i}"><div class="qq"><span>${c.q}</span><button onclick="const e=document.getElementById('c${i}');e.classList.toggle('open');this.textContent=e.classList.contains('open')?'Hide':'Reveal'">Reveal</button></div><div class="qa">${c.a}</div></div>`).join('');

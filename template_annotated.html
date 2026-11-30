@@ -62,6 +62,13 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 .pivot-qbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
 .pivot-pre{font:12.5px/1.55 var(--mono);background:#050507;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;color:var(--text);white-space:pre}
 .pivot-pre code{background:transparent;border:none;padding:0;font:inherit}
+/* Collapsed <details> sections (8-11) */
+.collapse-card{padding:16px 20px}
+.collapse-summary{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;user-select:none}
+.collapse-summary::-webkit-details-marker{display:none}
+.collapse-summary::before{content:"▸";color:var(--text);font-size:13px}
+.collapse-card[open] .collapse-summary::before{content:"▾"}
+.collapse-card[open] .collapse-summary{margin-bottom:14px;color:var(--text)}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -199,6 +206,23 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   {{CONTEXT_BASELINE}}
   {{SEVERITY_IMPACT}}
   {{NEXT_PIVOTS}}
+  <details class="card collapse-card" id="section-raw">
+    <summary class="collapse-summary">Raw log · {{LINE_COUNT}} line(s) with highlights &amp; callouts (click to expand)</summary>
+    <div class="toolbar">
+      <div class="legend">
+        <span><span class="swatch sw-green"></span><span class="badge badge-confirmed">CONFIRMED</span> directly in field</span>
+        <span><span class="swatch sw-amber"></span><span class="badge badge-inferred">INFERRED</span> derived from fields</span>
+        <span><span class="swatch sw-red"></span><span class="badge badge-suspicious">SUSPICIOUS</span> notable indicator</span>
+        <span><span class="badge badge-unverified">UNVERIFIED</span> needs outside check</span>
+      </div>
+      <div class="filters" role="group" aria-label="Filter log lines">
+        <button class="fbtn active" data-filter="all" onclick="filterLines('all',this)">All ({{LINE_COUNT}})</button>
+        <button class="fbtn" data-filter="suspicious" onclick="filterLines('suspicious',this)">Suspicious ({{SUSPICIOUS_COUNT}})</button>
+        <button class="fbtn" data-filter="normal" onclick="filterLines('normal',this)">Normal ({{NORMAL_COUNT}})</button>
+      </div>
+    </div>
+    <div class="log-list" id="log-list">{{ANNOTATED_ROWS}}</div>
+  </details>
   <div class="eyebrow">Evidence · Annotated View · {{LOG_FORMAT}}</div>
   <h1>{{TITLE}}</h1>
   <p class="lede">{{SUBTITLE}}</p>
@@ -222,24 +246,6 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
     <h2>Observed chain · built only from log fields</h2>
     <div class="flow-wrap">{{FLOW_SVG}}</div>
     <p class="flow-note">{{FLOW_NOTE}}</p>
-  </div>
-
-  <div class="card">
-    <h2>Annotated raw log · line-by-line highlights &amp; callouts</h2>
-    <div class="toolbar">
-      <div class="legend">
-        <span><span class="swatch sw-green"></span><span class="badge badge-confirmed">CONFIRMED</span> directly in field</span>
-        <span><span class="swatch sw-amber"></span><span class="badge badge-inferred">INFERRED</span> derived from fields</span>
-        <span><span class="swatch sw-red"></span><span class="badge badge-suspicious">SUSPICIOUS</span> notable indicator</span>
-        <span><span class="badge badge-unverified">UNVERIFIED</span> needs outside check</span>
-      </div>
-      <div class="filters" role="group" aria-label="Filter log lines">
-        <button class="fbtn active" data-filter="all" onclick="filterLines('all',this)">All ({{LINE_COUNT}})</button>
-        <button class="fbtn" data-filter="suspicious" onclick="filterLines('suspicious',this)">Suspicious ({{SUSPICIOUS_COUNT}})</button>
-        <button class="fbtn" data-filter="normal" onclick="filterLines('normal',this)">Normal ({{NORMAL_COUNT}})</button>
-      </div>
-    </div>
-    <div class="log-list" id="log-list">{{ANNOTATED_ROWS}}</div>
   </div>
 
   {{EMAIL_TRIAGE_CARD}}

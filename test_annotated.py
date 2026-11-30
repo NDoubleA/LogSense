@@ -393,6 +393,39 @@ def test_next_pivots_kql_and_splunk(tmp: str) -> None:
     print("PASS: Section 7 Next Pivots renders injection-safe draft KQL & Splunk with copy buttons")
 
 
+def test_raw_log_once_and_collapsed(tmp: str) -> None:
+    import json
+    # 1. Default fill.py mode: collapsed <details id="section-raw">, appears once, escapes XSS
+    ex_json = os.path.join(HERE, "example.json")
+    data = json.load(open(ex_json, encoding="utf-8"))
+    data["RAW_JSON"] = "2026-10-21T14:32:07Z Computer=FS01 EventID=4624 <script>alert(1)</script>"
+    x_json = os.path.join(tmp, "raw-xss.json")
+    json.dump(data, open(x_json, "w", encoding="utf-8"))
+    out_def = os.path.join(tmp, "raw-def.html")
+    run_cmd([FILL_PY, x_json, out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert '<details class="card collapse-card" id="section-raw">' in txt
+    assert txt.count('id="section-raw"') == 1
+    assert txt.index('id="section-pivots"') < txt.index('id="section-raw"')
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in txt
+    assert "<script>alert(1)</script>" not in txt
+
+    # 2. Annotated mode: collapsed <details id="section-raw">, appears once, escapes XSS
+    xss_log = os.path.join(tmp, "xss.log")
+    open(xss_log, "w", encoding="utf-8").write(
+        "Oct 21 14:10:02 app01 sshd[4102]: Failed password for <script>alert(1)</script> from 198.51.100.9 port 51204 ssh2\n"
+    )
+    out_ann = os.path.join(tmp, "raw-ann.html")
+    run_cmd([ANNOTATE_PY, xss_log, out_ann])
+    txt_ann = open(out_ann, encoding="utf-8").read()
+    assert '<details class="card collapse-card" id="section-raw">' in txt_ann
+    assert txt_ann.count('id="section-raw"') == 1
+    assert txt_ann.index('id="section-pivots"') < txt_ann.index('id="section-raw"')
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in txt_ann
+    assert "<script>alert(1)</script>" not in txt_ann
+    print("PASS: Section 8 Raw log appears once, collapsed by default, and escapes XSS")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -407,6 +440,7 @@ def main() -> None:
         test_context_baseline_placeholder(tmp)
         test_severity_and_impact(tmp)
         test_next_pivots_kql_and_splunk(tmp)
+        test_raw_log_once_and_collapsed(tmp)
     print("ALL TESTS PASSED")
 
 

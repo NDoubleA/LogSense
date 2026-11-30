@@ -469,6 +469,20 @@ def render_next_pivots(queries: List[Dict[str, str]]) -> str:
     )
 
 
+def render_raw_log_collapsed(raw_val) -> str:
+    """Render Section 8: Raw log shown once, collapsed by default (<details>), server-side escaped."""
+    if isinstance(raw_val, list):
+        raw_text = "\n".join(str(x) for x in raw_val)
+    else:
+        raw_text = str(raw_val or "")
+    return (
+        '<details class="card collapse-card" id="section-raw">'
+        '<summary class="collapse-summary">Raw log (click to expand)</summary>'
+        f'<pre class="raw" id="raw"><code>{esc(raw_text)}</code></pre>'
+        '</details>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------

@@ -76,6 +76,7 @@ from annotate import (
     render_action_bar,
     render_context_baseline,
     render_next_pivots,
+    render_raw_log_collapsed,
     render_severity_impact,
     render_summary_4w,
     render_verdict_banner,
@@ -86,6 +87,7 @@ vals["SUMMARY_BAR"] = render_summary_4w(vals.get("SUMMARY_JSON") or derive_summa
 vals["CONTEXT_BASELINE"] = render_context_baseline(vals.get("BASELINE_JSON"))
 vals["SEVERITY_IMPACT"] = render_severity_impact(vals.get("SEVERITY_JSON"))
 vals["NEXT_PIVOTS"] = render_next_pivots(build_pivot_queries_from_values(vals))
+vals["RAW_LOG_COLLAPSED"] = render_raw_log_collapsed(vals.get("RAW_JSON"))
 
 vals = replace_badges(vals)
 

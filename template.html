@@ -49,6 +49,13 @@ main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
 .pivot-pre code{background:transparent;border:none;padding:0;font:inherit}
 .copy-btn{font:600 11.5px 'JetBrains Mono',monospace;color:var(--text);background:#18181f;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
 .copy-btn:hover{border-color:#e8e8ec}
+/* Collapsed <details> sections (8-11) */
+.collapse-card{padding:16px 20px}
+.collapse-summary{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;user-select:none}
+.collapse-summary::-webkit-details-marker{display:none}
+.collapse-summary::before{content:"▸";color:var(--text);font-size:13px}
+.collapse-card[open] .collapse-summary::before{content:"▾"}
+.collapse-card[open] .collapse-summary{margin-bottom:14px;color:var(--text)}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
 h1{font-weight:800;font-size:2.6rem;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.15}
 .lede{color:var(--dim);font-size:1.05rem;max-width:760px;margin:0}
@@ -195,11 +202,11 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 {{CONTEXT_BASELINE}}
 {{SEVERITY_IMPACT}}
 {{NEXT_PIVOTS}}
+{{RAW_LOG_COLLAPSED}}
 <div class="eyebrow">Evidence · {{SOURCE}} · {{EVENT_ID}}</div>
 <h1>{{TITLE}}</h1>
 <p class="lede">{{TLDR}}</p>
 <div class="meta"><span class="chip">Sensor: {{SENSOR}}</span><span class="chip">Boundary: {{BOUNDARY_SHORT}}</span>{{EXAMPLE_BADGE}}</div>
-<div class="raw" id="raw"></div>
 
 <div class="card" id="challenge-card"><h2>Analyst challenge · 4 questions before you scroll</h2>
 <div class="legend" style="margin-top:0;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
@@ -274,11 +281,9 @@ const CTX={{CONTEXT_JSON}};
 const QUIZ={{QUIZ_JSON}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function copyTextById(id,btn){const el=document.getElementById(id);if(!el)return;const t=el.innerText||el.textContent||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500);});}}
-function showRaw(tok){const r=document.getElementById('raw');if(!tok){r.innerHTML=esc(RAW);return}
- const i=RAW.indexOf(tok);r.innerHTML=i<0?esc(RAW):esc(RAW.slice(0,i))+'<mark>'+esc(tok)+'</mark>'+esc(RAW.slice(i+tok.length))}
+function showRaw(){/* server-rendered & escaped in Section 8 */}
 function pick(i){const f=FIELDS[i];document.querySelectorAll('.fchip').forEach((c,j)=>c.classList.toggle('on',j===i));
- document.getElementById('fpanel').innerHTML=`<div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div><dl><dt>Meaning</dt><dd>${f.meaning}</dd><dt>Why it matters</dt><dd>${f.why}</dd></dl>`;
- showRaw(f.tok||(f.k+'='+f.v))}
+ document.getElementById('fpanel').innerHTML=`<div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div><dl><dt>Meaning</dt><dd>${f.meaning}</dd><dt>Why it matters</dt><dd>${f.why}</dd></dl>`;}
 document.getElementById('fields').innerHTML=FIELDS.map((f,i)=>`<button class="fchip ${f.kind||''}" onclick="pick(${i})"><b>${esc(f.k)}</b> ${esc(f.v.length>22?f.v.slice(0,20)+'…':f.v)}</button>`).join('');
 if(document.getElementById('challenge') && Array.isArray(CHALLENGE) && CHALLENGE.length){
  document.getElementById('challenge').innerHTML=CHALLENGE.map((c,i)=>`<div class="q" id="c${i}"><div class="qq"><span>${c.q}</span><button onclick="const e=document.getElementById('c${i}');e.classList.toggle('open');this.textContent=e.classList.contains('open')?'Hide':'Reveal'">Reveal</button></div><div class="qa">${c.a}</div></div>`).join('');
