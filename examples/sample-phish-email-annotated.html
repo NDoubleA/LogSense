@@ -55,6 +55,13 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 /* Section 6: Severity & Impact (greyscale) */
 .sev-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .sev-impact{margin:0;font-size:14px;color:var(--text);flex:1;min-width:240px}
+/* Section 7: Next Pivots KQL & Splunk (greyscale) */
+.pivot-grid{display:flex;flex-direction:column;gap:12px}
+.pivot-card{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px}
+.pivot-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13.5px}
+.pivot-qbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.pivot-pre{font:12.5px/1.55 var(--mono);background:#050507;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;color:var(--text);white-space:pre}
+.pivot-pre code{background:transparent;border:none;padding:0;font:inherit}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -203,6 +210,16 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   </section>
   <section class="card" id="section-context" aria-label="Context"><h2>Context · Is this normal for this user/host?</h2><div class="ctx-grid"><div class="sum-cell"><span class="sum-k">Normal for user / host?</span><span class="sum-v">No baseline data provided <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Baseline</span><span class="sum-v">No historical baseline supplied <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Last-seen</span><span class="sum-v">Not recorded in this log <span class="badge badge-unknown">UNKNOWN</span></span></div></div></section>
   <section class="card" id="section-severity" aria-label="Severity and impact"><h2>Severity &amp; Impact · What breaks if it's real</h2><div class="sev-row"><div class="action-pills"><span class="action-pill">Low</span><span class="action-pill">Med</span><span class="action-pill">High</span><span class="action-pill active">UNKNOWN</span></div><p class="sev-impact">Impact not supplied in input <span class="badge badge-unknown">UNKNOWN</span>; confirm asset criticality and scope before rating.</p></div></section>
+  <section class="card" id="section-pivots" aria-label="Next pivots"><h2>Next Pivots · Copy-ready KQL &amp; Splunk</h2><div class="pivot-grid"><div class="pivot-card"><div class="pivot-head"><strong>Other recipients of sender info@it-beauty.net</strong> <span class="badge badge-unverified">draft – verify before running</span></div><div class="pivot-qbar"><span class="sum-k">KQL</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-kql-0',this)">Copy KQL</button></div><pre class="pivot-pre" id="piv-kql-0"><code>EmailEvents
+| where SenderFromAddress =~ &quot;info@it-beauty.net&quot;
+| project Timestamp, RecipientEmailAddress, Subject, DeliveryAction</code></pre><div class="pivot-qbar"><span class="sum-k">Splunk (SPL)</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-spl-0',this)">Copy Splunk</button></div><pre class="pivot-pre" id="piv-spl-0"><code>index=mail sender=&quot;info@it-beauty.net&quot;
+| stats count by recipient, subject, action</code></pre></div><div class="pivot-card"><div class="pivot-head"><strong>Mail &amp; network traffic from IP 163.44.185.72</strong> <span class="badge badge-unverified">draft – verify before running</span></div><div class="pivot-qbar"><span class="sum-k">KQL</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-kql-1',this)">Copy KQL</button></div><pre class="pivot-pre" id="piv-kql-1"><code>EmailEvents
+| where SenderIPv4 == &quot;163.44.185.72&quot;
+| summarize count() by SenderFromDomain, RecipientEmailAddress</code></pre><div class="pivot-qbar"><span class="sum-k">Splunk (SPL)</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-spl-1',this)">Copy Splunk</button></div><pre class="pivot-pre" id="piv-spl-1"><code>index=mail src_ip=&quot;163.44.185.72&quot;
+| stats count by sender, recipient</code></pre></div><div class="pivot-card"><div class="pivot-head"><strong>Clicks or proxy hits to domain te.legra.ph</strong> <span class="badge badge-unverified">draft – verify before running</span></div><div class="pivot-qbar"><span class="sum-k">KQL</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-kql-2',this)">Copy KQL</button></div><pre class="pivot-pre" id="piv-kql-2"><code>UrlClickEvents
+| where Url has &quot;te.legra.ph&quot;
+| project Timestamp, AccountUpn, Url, ActionType</code></pre><div class="pivot-qbar"><span class="sum-k">Splunk (SPL)</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-spl-2',this)">Copy Splunk</button></div><pre class="pivot-pre" id="piv-spl-2"><code>index=proxy url=&quot;*te.legra.ph*&quot;
+| stats count by src_ip, user, url</code></pre></div></div></section>
   <div class="eyebrow">Evidence · Annotated View · Email Headers / Body (.eml)</div>
   <h1>sample-phish-email.eml</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-phish-email.eml (24 lines). Click any highlighted field or callout to cross-highlight.</p>

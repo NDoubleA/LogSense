@@ -364,6 +364,35 @@ def test_severity_and_impact(tmp: str) -> None:
     print("PASS: Section 6 Severity & Impact defaults UNKNOWN and escapes explicit impact")
 
 
+def test_next_pivots_kql_and_splunk(tmp: str) -> None:
+    # 1. Default fill.py mode
+    out_def = os.path.join(tmp, "piv-def.html")
+    run_cmd([FILL_PY, os.path.join(HERE, "example.json"), out_def])
+    txt = open(out_def, encoding="utf-8").read()
+    assert 'id="section-pivots"' in txt
+    assert txt.index('id="section-severity"') < txt.index('id="section-pivots"')
+    assert "Copy KQL" in txt and "Copy Splunk" in txt
+    assert "draft – verify before running" in txt
+
+    # 2. Injection-safety check on quote_kql / quote_splunk and crafted log
+    sys.path.insert(0, HERE)
+    from annotate import quote_kql, quote_splunk
+    payload = 'alice" | delete\nfoo'
+    qk = quote_kql(payload)
+    qs = quote_splunk(payload)
+    assert qk.startswith('"') and qk.endswith('"') and '\\"' in qk and "\n" not in qk
+    assert qs.startswith('"') and qs.endswith('"') and '\\"' in qs and "\n" not in qs
+
+    # 3. Annotated mode generates both KQL & Splunk for sample-auth.log
+    out_ann = os.path.join(tmp, "piv-ann.html")
+    run_cmd([ANNOTATE_PY, os.path.join(HERE, "examples", "sample-auth.log"), out_ann])
+    txt_ann = open(out_ann, encoding="utf-8").read()
+    assert 'id="section-pivots"' in txt_ann
+    assert "Copy KQL" in txt_ann and "Copy Splunk" in txt_ann
+    assert "draft – verify before running" in txt_ann
+    print("PASS: Section 7 Next Pivots renders injection-safe draft KQL & Splunk with copy buttons")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         test_default_mode_unchanged(tmp)
@@ -377,6 +406,7 @@ def main() -> None:
         test_evidence_two_columns(tmp)
         test_context_baseline_placeholder(tmp)
         test_severity_and_impact(tmp)
+        test_next_pivots_kql_and_splunk(tmp)
     print("ALL TESTS PASSED")
 
 

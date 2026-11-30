@@ -55,6 +55,13 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 /* Section 6: Severity & Impact (greyscale) */
 .sev-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .sev-impact{margin:0;font-size:14px;color:var(--text);flex:1;min-width:240px}
+/* Section 7: Next Pivots KQL & Splunk (greyscale) */
+.pivot-grid{display:flex;flex-direction:column;gap:12px}
+.pivot-card{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px}
+.pivot-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13.5px}
+.pivot-qbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.pivot-pre{font:12.5px/1.55 var(--mono);background:#050507;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;color:var(--text);white-space:pre}
+.pivot-pre code{background:transparent;border:none;padding:0;font:inherit}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -201,6 +208,16 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   </section>
   <section class="card" id="section-context" aria-label="Context"><h2>Context · Is this normal for this user/host?</h2><div class="ctx-grid"><div class="sum-cell"><span class="sum-k">Normal for user / host?</span><span class="sum-v">No baseline data provided <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Baseline</span><span class="sum-v">No historical baseline supplied <span class="badge badge-unknown">UNKNOWN</span></span></div><div class="sum-cell"><span class="sum-k">Last-seen</span><span class="sum-v">Not recorded in this log <span class="badge badge-unknown">UNKNOWN</span></span></div></div></section>
   <section class="card" id="section-severity" aria-label="Severity and impact"><h2>Severity &amp; Impact · What breaks if it's real</h2><div class="sev-row"><div class="action-pills"><span class="action-pill">Low</span><span class="action-pill">Med</span><span class="action-pill">High</span><span class="action-pill active">UNKNOWN</span></div><p class="sev-impact">Impact not supplied in input <span class="badge badge-unknown">UNKNOWN</span>; confirm asset criticality and scope before rating.</p></div></section>
+  <section class="card" id="section-pivots" aria-label="Next pivots"><h2>Next Pivots · Copy-ready KQL &amp; Splunk</h2><div class="pivot-grid"><div class="pivot-card"><div class="pivot-head"><strong>All events involving source IP 10.20.4.12</strong> <span class="badge badge-unverified">draft – verify before running</span></div><div class="pivot-qbar"><span class="sum-k">KQL</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-kql-0',this)">Copy KQL</button></div><pre class="pivot-pre" id="piv-kql-0"><code>union SecurityEvent, Syslog, SigninLogs
+| where IpAddress == &quot;10.20.4.12&quot; or IPAddress == &quot;10.20.4.12&quot; or SyslogMessage has &quot;10.20.4.12&quot;
+| summarize count() by Type, Computer</code></pre><div class="pivot-qbar"><span class="sum-k">Splunk (SPL)</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-spl-0',this)">Copy Splunk</button></div><pre class="pivot-pre" id="piv-spl-0"><code>index=* (src_ip=&quot;10.20.4.12&quot; OR IpAddress=&quot;10.20.4.12&quot; OR &quot;10.20.4.12&quot;)
+| stats count by sourcetype, host</code></pre></div><div class="pivot-card"><div class="pivot-head"><strong>Recent activity for account m.chen</strong> <span class="badge badge-unverified">draft – verify before running</span></div><div class="pivot-qbar"><span class="sum-k">KQL</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-kql-1',this)">Copy KQL</button></div><pre class="pivot-pre" id="piv-kql-1"><code>union SecurityEvent, Syslog, SigninLogs
+| where TargetUserName =~ &quot;m.chen&quot; or UserPrincipalName =~ &quot;m.chen&quot; or SyslogMessage has &quot;m.chen&quot;
+| summarize count() by Type, Computer</code></pre><div class="pivot-qbar"><span class="sum-k">Splunk (SPL)</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-spl-1',this)">Copy Splunk</button></div><pre class="pivot-pre" id="piv-spl-1"><code>index=* (user=&quot;m.chen&quot; OR TargetUserName=&quot;m.chen&quot;)
+| stats count by sourcetype, host, action</code></pre></div><div class="pivot-card"><div class="pivot-head"><strong>Follow-up activity on host app01</strong> <span class="badge badge-unverified">draft – verify before running</span></div><div class="pivot-qbar"><span class="sum-k">KQL</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-kql-2',this)">Copy KQL</button></div><pre class="pivot-pre" id="piv-kql-2"><code>union SecurityEvent, Syslog
+| where Computer =~ &quot;app01&quot;
+| summarize count() by Type, EventID</code></pre><div class="pivot-qbar"><span class="sum-k">Splunk (SPL)</span><button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById('piv-spl-2',this)">Copy Splunk</button></div><pre class="pivot-pre" id="piv-spl-2"><code>index=* host=&quot;app01&quot;
+| stats count by sourcetype, EventCode</code></pre></div></div></section>
   <div class="eyebrow">Evidence · Annotated View · Linux auth.log / syslog + Plain-text log</div>
   <h1>sample-auth.log</h1>
   <p class="lede"><span class="badge badge-confirmed">CONFIRMED</span> Read-only annotated view of sample-auth.log (8 lines). Click any highlighted field or callout to cross-highlight.</p>

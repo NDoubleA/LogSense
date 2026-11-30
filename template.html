@@ -40,6 +40,15 @@ main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
 /* Section 6: Severity & Impact (greyscale) */
 .sev-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .sev-impact{margin:0;font-size:14px;color:var(--text);flex:1;min-width:240px}
+/* Section 7: Next Pivots KQL & Splunk (greyscale) */
+.pivot-grid{display:flex;flex-direction:column;gap:12px}
+.pivot-card{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px}
+.pivot-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13.5px}
+.pivot-qbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.pivot-pre{font:12.5px/1.55 'JetBrains Mono',monospace;background:#050507;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;color:var(--text);white-space:pre}
+.pivot-pre code{background:transparent;border:none;padding:0;font:inherit}
+.copy-btn{font:600 11.5px 'JetBrains Mono',monospace;color:var(--text);background:#18181f;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.copy-btn:hover{border-color:#e8e8ec}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
 h1{font-weight:800;font-size:2.6rem;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.15}
 .lede{color:var(--dim);font-size:1.05rem;max-width:760px;margin:0}
@@ -185,6 +194,7 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 </div></section>
 {{CONTEXT_BASELINE}}
 {{SEVERITY_IMPACT}}
+{{NEXT_PIVOTS}}
 <div class="eyebrow">Evidence · {{SOURCE}} · {{EVENT_ID}}</div>
 <h1>{{TITLE}}</h1>
 <p class="lede">{{TLDR}}</p>
@@ -235,10 +245,6 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 <div id="tree-root"></div>
 </div>
 
-<div class="card"><h2>Next pivot</h2>{{PIVOTS}}
-<div class="kqlbar"><span class="tag">KQL example</span><button onclick="navigator.clipboard.writeText(document.getElementById('kql').innerText);this.textContent='Copied ✓'">Copy KQL</button></div>
-<pre class="kql" id="kql">{{KQL}}</pre></div>
-
 <div class="card" id="attack-card"><h2>MITRE ATT&amp;CK · candidate techniques</h2>
 <p class="dim" style="margin:0 0 16px;font-size:13.5px">A single log line almost never confirms a technique. These are behavioral hypotheses to test with surrounding data.</p>
 <div class="attack-grid" id="attack-list"></div>
@@ -267,6 +273,7 @@ const DETECTION={{DETECTION_JSON}};
 const CTX={{CONTEXT_JSON}};
 const QUIZ={{QUIZ_JSON}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function copyTextById(id,btn){const el=document.getElementById(id);if(!el)return;const t=el.innerText||el.textContent||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500);});}}
 function showRaw(tok){const r=document.getElementById('raw');if(!tok){r.innerHTML=esc(RAW);return}
  const i=RAW.indexOf(tok);r.innerHTML=i<0?esc(RAW):esc(RAW.slice(0,i))+'<mark>'+esc(tok)+'</mark>'+esc(RAW.slice(i+tok.length))}
 function pick(i){const f=FIELDS[i];document.querySelectorAll('.fchip').forEach((c,j)=>c.classList.toggle('on',j===i));

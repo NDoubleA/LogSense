@@ -314,6 +314,161 @@ def render_severity_impact(
     )
 
 
+def quote_kql(val: str) -> str:
+    """Safely quote and escape a log-derived value for KQL string literals."""
+    cleaned = str(val).replace("\r", " ").replace("\n", " ")
+    cleaned = cleaned.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{cleaned}"'
+
+
+def quote_splunk(val: str) -> str:
+    """Safely quote and escape a log-derived value for Splunk SPL string literals."""
+    cleaned = str(val).replace("\r", " ").replace("\n", " ")
+    cleaned = cleaned.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{cleaned}"'
+
+
+def build_pivot_queries_from_values(vals: Dict) -> List[Dict[str, str]]:
+    """Build 2-3 KQL + Splunk pivot queries from values.json (injection-safe)."""
+    if isinstance(vals.get("PIVOT_QUERIES_JSON"), list) and vals["PIVOT_QUERIES_JSON"]:
+        return vals["PIVOT_QUERIES_JSON"]
+
+    ents = (vals.get("ENTITIES_JSON") or {}).get("entities") or []
+    user = next((e["value"] for e in ents if str(e.get("type", "")).lower() == "user" and e.get("value")), "")
+    ip = next((e["value"] for e in ents if str(e.get("type", "")).lower() == "ip" and e.get("value")), "")
+    host = next((e["value"] for e in ents if str(e.get("type", "")).lower() == "host" and e.get("label") == "CONFIRMED"), "")
+
+    queries: List[Dict[str, str]] = []
+    if vals.get("KQL"):
+        # Unescape HTML entities if KQL was pre-escaped in values.json
+        raw_kql = html.unescape(str(vals["KQL"]))
+        spl_parts = ["index=*"]
+        if host:
+            spl_parts.append(f"host={quote_splunk(host)}")
+        if user:
+            spl_parts.append(f"TargetUserName={quote_splunk(user)}")
+        if ip:
+            spl_parts.append(f"IpAddress={quote_splunk(ip)}")
+        spl_parts.append("| stats count by EventCode, host, TargetUserName, IpAddress")
+        queries.append({
+            "title": "Primary event & session pivot",
+            "kql": raw_kql,
+            "splunk": " ".join(spl_parts),
+            "draft": True,
+        })
+    if ip:
+        queries.append({
+            "title": f"All activity from source IP {ip}",
+            "kql": f"SecurityEvent\n| where IpAddress == {quote_kql(ip)}\n| summarize count() by EventID, Computer, TargetUserName",
+            "splunk": f"index=* src_ip={quote_splunk(ip)} OR IpAddress={quote_splunk(ip)}\n| stats count by sourcetype, host, user",
+            "draft": True,
+        })
+    if user:
+        queries.append({
+            "title": f"Recent activity for account {user}",
+            "kql": f"SecurityEvent\n| where TargetUserName =~ {quote_kql(user)}\n| summarize count() by EventID, Computer, IpAddress",
+            "splunk": f"index=* user={quote_splunk(user)} OR TargetUserName={quote_splunk(user)}\n| stats count by sourcetype, host, EventCode",
+            "draft": True,
+        })
+    return queries[:3]
+
+
+def build_pivot_queries_from_lines(lines: List[ParsedLine], email_meta: Optional[Dict] = None) -> List[Dict[str, str]]:
+    """Auto-generate 2-3 injection-safe KQL & Splunk draft pivots strictly from observed fields."""
+    queries: List[Dict[str, str]] = []
+    if email_meta is not None:
+        sender = email_meta.get("from_addr") or ""
+        ip = email_meta["sending_ips"][0][0] if email_meta.get("sending_ips") else ""
+        ext_dom = next((u[2] for u in email_meta.get("urls", []) if u[4]), "")
+        if sender:
+            queries.append({
+                "title": f"Other recipients of sender {sender}",
+                "kql": f"EmailEvents\n| where SenderFromAddress =~ {quote_kql(sender)}\n| project Timestamp, RecipientEmailAddress, Subject, DeliveryAction",
+                "splunk": f"index=mail sender={quote_splunk(sender)}\n| stats count by recipient, subject, action",
+                "draft": True,
+            })
+        if ip:
+            queries.append({
+                "title": f"Mail & network traffic from IP {ip}",
+                "kql": f"EmailEvents\n| where SenderIPv4 == {quote_kql(ip)}\n| summarize count() by SenderFromDomain, RecipientEmailAddress",
+                "splunk": f"index=mail src_ip={quote_splunk(ip)}\n| stats count by sender, recipient",
+                "draft": True,
+            })
+        if ext_dom:
+            queries.append({
+                "title": f"Clicks or proxy hits to domain {ext_dom}",
+                "kql": f"UrlClickEvents\n| where Url has {quote_kql(ext_dom)}\n| project Timestamp, AccountUpn, Url, ActionType",
+                "splunk": f"index=proxy url={quote_splunk('*' + ext_dom + '*')}\n| stats count by src_ip, user, url",
+                "draft": True,
+            })
+        return queries[:3]
+
+    ip = next((ln.source_ip for ln in lines if ln.source_ip), "")
+    user = next((ln.account for ln in lines if ln.account), "")
+    host = next((ln.dest_host for ln in lines if ln.dest_host), "")
+
+    if ip:
+        queries.append({
+            "title": f"All events involving source IP {ip}",
+            "kql": f"union SecurityEvent, Syslog, SigninLogs\n| where IpAddress == {quote_kql(ip)} or IPAddress == {quote_kql(ip)} or SyslogMessage has {quote_kql(ip)}\n| summarize count() by Type, Computer",
+            "splunk": f"index=* (src_ip={quote_splunk(ip)} OR IpAddress={quote_splunk(ip)} OR {quote_splunk(ip)})\n| stats count by sourcetype, host",
+            "draft": True,
+        })
+    if user:
+        queries.append({
+            "title": f"Recent activity for account {user}",
+            "kql": f"union SecurityEvent, Syslog, SigninLogs\n| where TargetUserName =~ {quote_kql(user)} or UserPrincipalName =~ {quote_kql(user)} or SyslogMessage has {quote_kql(user)}\n| summarize count() by Type, Computer",
+            "splunk": f"index=* (user={quote_splunk(user)} OR TargetUserName={quote_splunk(user)})\n| stats count by sourcetype, host, action",
+            "draft": True,
+        })
+    if host:
+        queries.append({
+            "title": f"Follow-up activity on host {host}",
+            "kql": f"union SecurityEvent, Syslog\n| where Computer =~ {quote_kql(host)}\n| summarize count() by Type, EventID",
+            "splunk": f"index=* host={quote_splunk(host)}\n| stats count by sourcetype, EventCode",
+            "draft": True,
+        })
+    return queries[:3]
+
+
+def render_next_pivots(queries: List[Dict[str, str]]) -> str:
+    """Render Section 7: Next Pivots (copy-ready KQL & Splunk, greyscale, server-side escaped)."""
+    if not queries:
+        body = '<p class="dim" style="margin:0">No pivotable IP, user, or host fields extracted from this input [UNKNOWN].</p>'
+    else:
+        blocks = []
+        for idx, q in enumerate(queries):
+            title = str(q.get("title") or f"Pivot {idx + 1}")
+            kql_txt = str(q.get("kql") or "")
+            spl_txt = str(q.get("splunk") or "")
+            draft_tag = '<span class="badge badge-unverified">draft – verify before running</span>'
+            parts = [f'<div class="pivot-card"><div class="pivot-head"><strong>{esc(title)}</strong> {draft_tag}</div>']
+            if kql_txt:
+                kid = f"piv-kql-{idx}"
+                parts.append(
+                    f'<div class="pivot-qbar"><span class="sum-k">KQL</span>'
+                    f'<button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById(\'{kid}\',this)">Copy KQL</button></div>'
+                    f'<pre class="pivot-pre" id="{kid}"><code>{esc(kql_txt)}</code></pre>'
+                )
+            if spl_txt:
+                sid = f"piv-spl-{idx}"
+                parts.append(
+                    f'<div class="pivot-qbar"><span class="sum-k">Splunk (SPL)</span>'
+                    f'<button class="copy-btn" style="padding:2px 10px;font-size:11px" onclick="copyTextById(\'{sid}\',this)">Copy Splunk</button></div>'
+                    f'<pre class="pivot-pre" id="{sid}"><code>{esc(spl_txt)}</code></pre>'
+                )
+            parts.append("</div>")
+            blocks.append("".join(parts))
+        body = '<div class="pivot-grid">' + "".join(blocks) + "</div>"
+
+    return (
+        '<section class="card" id="section-pivots" aria-label="Next pivots">'
+        '<h2>Next Pivots · Copy-ready KQL &amp; Splunk</h2>'
+        f'{body}'
+        '</section>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Input loader (strictly read-only)
 # ---------------------------------------------------------------------------
@@ -1544,6 +1699,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
     summary_4w = render_summary_4w(explicit_summary or derive_summary_from_lines(parsed_lines, email_meta))
     context_baseline = render_context_baseline(explicit_baseline)
     severity_impact = render_severity_impact(explicit_severity)
+    next_pivots = render_next_pivots(build_pivot_queries_from_lines(parsed_lines, email_meta))
 
     fmts = sorted({ln.fmt for ln in parsed_lines})
     fmt_label = " + ".join(fmts)
@@ -1578,6 +1734,7 @@ def generate_annotated_html(log_path: str, out_path: str, allow_overwrite: bool 
         "SUMMARY_BAR": summary_4w,
         "CONTEXT_BASELINE": context_baseline,
         "SEVERITY_IMPACT": severity_impact,
+        "NEXT_PIVOTS": next_pivots,
         "TITLE": esc(os.path.basename(log_path)),
         "LOG_FORMAT": esc(fmt_label),
         "SUBTITLE": render_badges(

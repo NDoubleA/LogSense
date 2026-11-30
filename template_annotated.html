@@ -55,6 +55,13 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 /* Section 6: Severity & Impact (greyscale) */
 .sev-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .sev-impact{margin:0;font-size:14px;color:var(--text);flex:1;min-width:240px}
+/* Section 7: Next Pivots KQL & Splunk (greyscale) */
+.pivot-grid{display:flex;flex-direction:column;gap:12px}
+.pivot-card{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px}
+.pivot-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13.5px}
+.pivot-qbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.pivot-pre{font:12.5px/1.55 var(--mono);background:#050507;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;color:var(--text);white-space:pre}
+.pivot-pre code{background:transparent;border:none;padding:0;font:inherit}
 .eyebrow{font:600 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.9}
 h1{font-weight:800;font-size:2.2rem;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.15}
 .lede{color:var(--dim);font-size:1rem;max-width:840px;margin:0}
@@ -191,6 +198,7 @@ pre.md-out{font:12.5px/1.6 var(--mono);background:#050507;border:1px solid var(-
   </section>
   {{CONTEXT_BASELINE}}
   {{SEVERITY_IMPACT}}
+  {{NEXT_PIVOTS}}
   <div class="eyebrow">Evidence · Annotated View · {{LOG_FORMAT}}</div>
   <h1>{{TITLE}}</h1>
   <p class="lede">{{SUBTITLE}}</p>
