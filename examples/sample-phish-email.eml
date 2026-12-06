@@ -1,0 +1,26 @@
+Delivered-To: recipient@example.com
+Received: by 2002:a05:640c:c008:10b0:283:e2ab:2c27 with SMTP id 8-n1csp1315378eim; Mon, 23 Nov 2026 19:13:13 -0800 (PST)
+X-Received: by 2002:a05:6a21:7704:b0:3eb:4b16:1afb with SMTP id adf61e73a8af0-4014e6566f5mr11895318637.56.1795489993499; Mon, 23 Nov 2026 19:13:13 -0800 (PST)
+ARC-Authentication-Results: i=1; mx.google.com; spf=pass (google.com: domain of info@it-beauty.net designates 163.44.185.72 as permitted sender) smtp.mailfrom=info@it-beauty.net; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=it-beauty.net
+Return-Path: <info@it-beauty.net>
+Received: from std005.phy.lolipop.jp (std005.phy.lolipop.jp. [163.44.185.72]) by mx.google.com with ESMTPS id 41be03b00d2f7-cde8d125a26si18930557a12.371.2026.11.23.19.13.13 for <recipient@example.com> (version=TLS1_2 cipher=ECDHE-ECDSA-AES128-GCM-SHA256 bits=128/128); Mon, 23 Nov 2026 19:13:13 -0800 (PST)
+Received-SPF: pass (google.com: domain of info@it-beauty.net designates 163.44.185.72 as permitted sender) client-ip=163.44.185.72;
+Authentication-Results: mx.google.com; spf=pass (google.com: domain of info@it-beauty.net designates 163.44.185.72 as permitted sender) smtp.mailfrom=info@it-beauty.net; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=it-beauty.net
+Received: by std005.phy.lolipop.jp (Postfix, from userid 1546305) id 8B0D41C0A2625; Tue, 24 Nov 2026 12:13:12 +0900 (JST)
+To: recipient@example.com
+Subject: =?UTF-8?Q?*=EF=BD=89=EF=BD=94=5F=EF=BC=A2=EF=BC=A5=EF=BC=A1?= =?UTF-8?Q?=EF=BC=B5=EF=BC=B4=EF=BC=B9_"Confirm_receive_funds?= =?UTF-8?Q?,_code_receipts:_YE52309550/8088705."?=
+X-PHP-Originating-Script: 1546305:PHPMailer.php
+Date: Tue, 24 Nov 2026 03:13:12 +0000
+From: =?UTF-8?B?K++9ie+9lF/vvKLvvKXvvKHvvLXvvLTvvLk=?= <info@it-beauty.net>
+Reply-To: it.beauty11@gmail.com
+Message-ID: <smVfpwNM82Srw2J0mjgbB5G1chFBy5CGyLrfsAE5ZXs@it-beauty.net>
+X-Mailer: PHPMailer 6.5.0 (https://github.com/PHPMailer/PHPMailer)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+メッセージ本文:
+2026-11-23 10:13 PM / Kraken Inc. / #51063. You are an active participant in Kraken's cryptocurrency exchange affiliate program. You have not accessed your personal affiliate account for more than 12 months. YOUR BALANCE 74,578 USDT. We asks you to withdraw your earned funds >>> https://te.legra.ph/NSM-801222-10-25?riapresm9
+
+--
+このメールは + i t _ B E A U T Y (https://it-beauty.net) のお問い合わせフォームから送信されました

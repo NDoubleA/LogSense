@@ -4,10 +4,58 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <style>
-:root{--bg:#09090b;--card:#111114;--card2:#16161a;--line:#24242a;--text:#e8e8ec;--dim:#8b8b96;--gold:#e6b84f;--red:#f43f5e;--redbg:#f43f5e12;--blue:#38bdf8;--bluebg:#38bdf812;--green:#4ade80;--greenbg:#4ade8012;--r:18px}
+:root{--bg:#09090b;--card:#111114;--card2:#16161a;--line:#26262c;--text:#e8e8ec;--dim:#8e8e98;--gold:#d4d4dc;--red:#a1a1aa;--redbg:#ffffff0a;--blue:#a1a1aa;--bluebg:#ffffff0a;--green:#a1a1aa;--greenbg:#ffffff0a;--r:14px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);background-image:radial-gradient(900px 500px at 15% -10%,#e6b84f14,transparent),radial-gradient(800px 500px at 110% 10%,#38bdf80f,transparent);color:var(--text);font:15.5px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:960px;margin:0 auto;padding:48px 22px 96px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
+/* Section 1: Verdict Banner (colour ONLY here) */
+.verdict-banner{border-radius:12px;padding:12px 16px;margin:0 0 14px;border:1px solid var(--line);background:#141418}
+.verdict-banner.verdict-green{border-color:#22c55e80;border-left:5px solid #22c55e;background:#22c55e14}
+.verdict-banner.verdict-green .verdict-label{color:#4ade80}
+.verdict-banner.verdict-amber{border-color:#f59e0b80;border-left:5px solid #f59e0b;background:#f59e0b14}
+.verdict-banner.verdict-amber .verdict-label{color:#fbbf24}
+.verdict-banner.verdict-red{border-color:#ef444480;border-left:5px solid #ef4444;background:#ef444414}
+.verdict-banner.verdict-red .verdict-label{color:#f87171}
+.verdict-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.verdict-label{font:800 15px/1.2 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.verdict-conf,.verdict-suggested{font:600 11.5px 'JetBrains Mono',monospace;padding:2px 8px;border-radius:999px;border:1px solid #ffffff22;background:#00000040;color:var(--text)}
+.verdict-reason{margin:5px 0 0;font-size:13.5px;color:var(--text)}
+/* Section 2: Action Bar (greyscale) */
+.action-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:0 0 14px}
+.action-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.action-tag{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.action-pills{display:inline-flex;gap:6px}
+.action-pill{font:600 11.5px 'JetBrains Mono',monospace;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:#0c0c10}
+.action-pill.active{border-color:#e8e8ec;color:#09090b;background:#e8e8ec}
+.action-now{font-size:13.5px;color:var(--text);flex:1;min-width:220px}
+/* Section 3: Summary 4W (greyscale, above the fold) */
+.summary-4w{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}
+@media(max-width:760px){.summary-4w{grid-template-columns:1fr 1fr}}
+.sum-cell{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.sum-k{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.sum-v{font:500 13px 'JetBrains Mono',monospace;color:var(--text);word-break:break-word}
+/* Section 5: Context baseline (greyscale) */
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.ctx-grid{grid-template-columns:1fr}}
+/* Section 6: Severity & Impact (greyscale) */
+.sev-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.sev-impact{margin:0;font-size:14px;color:var(--text);flex:1;min-width:240px}
+/* Section 7: Next Pivots KQL & Splunk (greyscale) */
+.pivot-grid{display:flex;flex-direction:column;gap:12px}
+.pivot-card{border:1px solid var(--line);border-radius:12px;background:#0c0c10;padding:12px 14px}
+.pivot-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13.5px}
+.pivot-qbar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.pivot-pre{font:12.5px/1.55 'JetBrains Mono',monospace;background:#050507;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;color:var(--text);white-space:pre}
+.pivot-pre code{background:transparent;border:none;padding:0;font:inherit}
+.copy-btn{font:600 11.5px 'JetBrains Mono',monospace;color:var(--text);background:#18181f;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.copy-btn:hover{border-color:#e8e8ec}
+/* Collapsed <details> sections (8-11) */
+.collapse-card{padding:16px 20px}
+.collapse-summary{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;user-select:none}
+.collapse-summary::-webkit-details-marker{display:none}
+.collapse-summary::before{content:"▸";color:var(--text);font-size:13px}
+.collapse-card[open] .collapse-summary::before{content:"▾"}
+.collapse-card[open] .collapse-summary{margin-bottom:14px;color:var(--text)}
 .eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
 h1{font-weight:800;font-size:2.6rem;letter-spacing:-.02em;margin:8px 0 6px;line-height:1.15}
 .lede{color:var(--dim);font-size:1.05rem;max-width:760px;margin:0}
@@ -23,8 +71,8 @@ h3{margin:0 0 10px;font-size:1rem}
 @media(max-width:760px){.split,.three{grid-template-columns:1fr}}
 .side{border-radius:16px;padding:20px 22px;border:1px solid}
 .side ul{margin:0;padding-left:18px}.side li{margin:6px 0}
-.pro{background:var(--greenbg);border-color:#4ade8040}.pro h3{color:var(--green)}
-.con{background:var(--redbg);border-color:#f43f5e40}.con h3{color:var(--red)}
+.pro{background:#121216;border-color:var(--line)}.pro h3{color:var(--text)}
+.con{background:#121216;border-color:var(--line)}.con h3{color:var(--dim)}
 .chip{display:inline-block;font:600 12px 'JetBrains Mono',monospace;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#0006;margin:2px 4px 2px 0}
 code{font:13px 'JetBrains Mono',monospace;background:#000;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:#e8e8ec}
 button{font:500 14px Inter,sans-serif;color:var(--text);background:#1d1d22;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;transition:.15s}
@@ -143,11 +191,25 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 .det-meta dd{margin:0;color:#e8e8ec;line-height:1.5}
 .det-pseudo{font:12.5px/1.6 'JetBrains Mono',monospace;background:#050507;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;color:#d4d4d8;margin:12px 0;white-space:pre}
 </style></head><body><main>
+{{VERDICT_BANNER}}
+{{ACTION_BAR}}
+{{SUMMARY_BAR}}
+<section class="card" id="section-evidence" aria-label="Evidence"><h2>Evidence · Proves vs Does NOT prove</h2>
+<div class="split">
+<div class="side pro"><h3>Proves</h3>{{PROVES}}</div>
+<div class="side con"><h3>Does NOT prove</h3>{{NOT_PROVES}}</div>
+</div></section>
+{{CONTEXT_BASELINE}}
+{{SEVERITY_IMPACT}}
+{{NEXT_PIVOTS}}
+{{RAW_LOG_COLLAPSED}}
+{{ATTACK_COLLAPSED}}
+{{DETECTION_COLLAPSED}}
+{{ESCALATION_COLLAPSED}}
 <div class="eyebrow">Evidence · {{SOURCE}} · {{EVENT_ID}}</div>
 <h1>{{TITLE}}</h1>
 <p class="lede">{{TLDR}}</p>
 <div class="meta"><span class="chip">Sensor: {{SENSOR}}</span><span class="chip">Boundary: {{BOUNDARY_SHORT}}</span>{{EXAMPLE_BADGE}}</div>
-<div class="raw" id="raw"></div>
 
 <div class="card" id="challenge-card"><h2>Analyst challenge · 4 questions before you scroll</h2>
 <div class="legend" style="margin-top:0;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
@@ -181,12 +243,6 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 <div class="pib"><span class="tag">Boundary (who recorded it)</span><p>{{BOUNDARY}}</p></div>
 </div></div>
 
-<div class="card"><h2>Proves vs does NOT prove</h2>
-<div class="split">
-<div class="side pro"><h3>✔ This line proves</h3>{{PROVES}}</div>
-<div class="side con"><h3>✘ It does NOT prove</h3>{{NOT_PROVES}}</div>
-</div></div>
-
 <div class="card"><h2>Blind spot</h2>
 <div class="blind"><span class="tag">What this sensor could not see</span>{{BLIND_SPOT}}</div>
 <div class="fill"><span class="tag">Which logs fill the gap</span>{{FILLS_GAP}}</div>
@@ -197,20 +253,6 @@ pre.kql{font:13px/1.65 'JetBrains Mono',monospace;background:#050507;border:1px 
 <div class="card" id="tree-card"><h2>Triage decision tree · follow the paths</h2>
 <p class="dim" style="margin:0 0 16px;font-size:13.5px">Step through the yes/no questions below by checking each named source. Branches collapse and expand to guide triage.</p>
 <div id="tree-root"></div>
-</div>
-
-<div class="card"><h2>Next pivot</h2>{{PIVOTS}}
-<div class="kqlbar"><span class="tag">KQL example</span><button onclick="navigator.clipboard.writeText(document.getElementById('kql').innerText);this.textContent='Copied ✓'">Copy KQL</button></div>
-<pre class="kql" id="kql">{{KQL}}</pre></div>
-
-<div class="card" id="attack-card"><h2>MITRE ATT&amp;CK · candidate techniques</h2>
-<p class="dim" style="margin:0 0 16px;font-size:13.5px">A single log line almost never confirms a technique. These are behavioral hypotheses to test with surrounding data.</p>
-<div class="attack-grid" id="attack-list"></div>
-</div>
-
-<div class="card" id="detection-card"><h2>Detection idea · draft rule</h2>
-<div class="draft-badge"><span class="badge badge-unverified">UNVERIFIED</span> Draft idea · untested</div>
-<div id="detection-body"></div>
 </div>
 
 <div class="card"><h2>Normal vs suspicious · same line</h2>
@@ -231,11 +273,10 @@ const DETECTION={{DETECTION_JSON}};
 const CTX={{CONTEXT_JSON}};
 const QUIZ={{QUIZ_JSON}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function showRaw(tok){const r=document.getElementById('raw');if(!tok){r.innerHTML=esc(RAW);return}
- const i=RAW.indexOf(tok);r.innerHTML=i<0?esc(RAW):esc(RAW.slice(0,i))+'<mark>'+esc(tok)+'</mark>'+esc(RAW.slice(i+tok.length))}
+function copyTextById(id,btn){const el=document.getElementById(id);if(!el)return;const t=el.innerText||el.textContent||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1500);});}}
+function showRaw(){/* server-rendered & escaped in Section 8 */}
 function pick(i){const f=FIELDS[i];document.querySelectorAll('.fchip').forEach((c,j)=>c.classList.toggle('on',j===i));
- document.getElementById('fpanel').innerHTML=`<div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div><dl><dt>Meaning</dt><dd>${f.meaning}</dd><dt>Why it matters</dt><dd>${f.why}</dd></dl>`;
- showRaw(f.tok||(f.k+'='+f.v))}
+ document.getElementById('fpanel').innerHTML=`<div class="fk">${esc(f.k)}</div><div class="fv">${esc(f.v)}</div><dl><dt>Meaning</dt><dd>${f.meaning}</dd><dt>Why it matters</dt><dd>${f.why}</dd></dl>`;}
 document.getElementById('fields').innerHTML=FIELDS.map((f,i)=>`<button class="fchip ${f.kind||''}" onclick="pick(${i})"><b>${esc(f.k)}</b> ${esc(f.v.length>22?f.v.slice(0,20)+'…':f.v)}</button>`).join('');
 if(document.getElementById('challenge') && Array.isArray(CHALLENGE) && CHALLENGE.length){
  document.getElementById('challenge').innerHTML=CHALLENGE.map((c,i)=>`<div class="q" id="c${i}"><div class="qq"><span>${c.q}</span><button onclick="const e=document.getElementById('c${i}');e.classList.toggle('open');this.textContent=e.classList.contains('open')?'Hide':'Reveal'">Reveal</button></div><div class="qa">${c.a}</div></div>`).join('');
@@ -297,52 +338,6 @@ if(document.getElementById('tree-card')){
   document.getElementById('tree-root').innerHTML=renderTreeNode(DECISION_TREE,0);
  }else{
   document.getElementById('tree-card').style.display='none';
- }
-}
-if(document.getElementById('attack-card')){
- const items=(Array.isArray(ATTACK)?ATTACK:(ATTACK&&ATTACK.candidates))||[];
- if(items.length===0){
-  document.getElementById('attack-card').style.display='none';
- }else{
-  document.getElementById('attack-list').innerHTML=items.map(a=>`
-   <div class="attack-item">
-    <div class="attack-head">
-     <div class="attack-title"><span class="attack-id">${esc(a.id)}</span> ${esc(a.name)}</div>
-     <div>${a.label.includes('<span')?a.label:`<span class="badge badge-${esc(a.label).toLowerCase()}">${esc(a.label)}</span>`}</div>
-    </div>
-    <div class="attack-fields"><span class="dim">Fields cited:</span> <code>${esc(a.fields)}</code></div>
-    <div class="attack-criteria">
-     <div class="crit-box crit-confirm">
-      <span class="tag">What would confirm it</span>
-      <div>${esc(a.confirm)}</div>
-     </div>
-     <div class="crit-box crit-ruleout">
-      <span class="tag">What would rule it out</span>
-      <div>${esc(a.rule_out)}</div>
-     </div>
-    </div>
-   </div>`).join('');
- }
-}
-if(document.getElementById('detection-card')){
- if(DETECTION&&DETECTION.behaviour){
-  document.getElementById('detection-body').innerHTML=`
-   <div class="det-block">
-    <div class="det-title">${esc(DETECTION.behaviour)}</div>
-    <div class="det-desc">${esc(DETECTION.description||'')}</div>
-    <div class="tag" style="margin-bottom:6px">Pseudo-query (SIEM-agnostic logic)</div>
-    <pre class="det-pseudo">${esc(DETECTION.query)}</pre>
-    <dl class="det-meta">
-     <div><dt>Events &amp; Fields Used</dt><dd>${esc(DETECTION.events_fields)}</dd></div>
-     <div><dt>Likely False Positives</dt><dd>${esc(DETECTION.false_positives)}</dd></div>
-    </dl>
-    <div style="font-size:13px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px">
-     <span class="tag" style="color:#f43f5e">Data required that this log lacks</span>
-     <div style="margin-top:4px;color:var(--dim)">${esc(DETECTION.missing_data)}</div>
-    </div>
-   </div>`;
- }else{
-  document.getElementById('detection-card').style.display='none';
  }
 }
 function ctx(m){document.getElementById('bn').classList.toggle('on',m==='n');document.getElementById('bs').classList.toggle('on',m==='s');
