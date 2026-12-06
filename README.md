@@ -84,6 +84,24 @@ A generated sample is available at `examples/sample-auth-annotated.html`.
 - The analyst makes every decision; LogSense never invents a verdict (`UNVERIFIED - analyst to decide` by default).
 - Never fetches URLs live; all extracted email IOCs are defanged.
 
+## Security Pipeline (Forge Guard CI)
+
+Every push and pull request runs `.github/workflows/forge-guard.yml` with least-privilege `contents: read` permissions and four automated gates:
+
+```mermaid
+flowchart LR
+  A["Push / Pull Request"] --> B["Python Unit Tests<br/>(test_annotated.py)"]
+  A --> C["Gitleaks<br/>(Secret Detection)"]
+  A --> D["Semgrep SAST<br/>(Python + OWASP Top 10)"]
+  A --> E["Trivy FS<br/>(Vulns, Secrets, Misconfig)"]
+  B --> F{"All Gates Green?"}
+  C --> F
+  D --> F
+  E --> F
+  F -- "Yes" --> G["Merge Ready"]
+  F -- "No (Finding Caught)" --> H["Build Blocked — Fix Required"]
+```
+
 ## Roadmap
 
 - Cross-source timeline correlation across multiple log files
